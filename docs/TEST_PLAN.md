@@ -17,7 +17,9 @@
 - Deferred Dock/global activation state ordering and preservation across late resign notifications.
 - Local App library reload and corrupt-file preservation, literal launch arguments, environment and
   Chromium proxy presets, missing and conflicting presets, portable snapshot exclusion, and
-  decisions for fresh, existing and independently managed processes.
+  decisions for fresh, existing and independently managed processes, including across WebDock restarts.
+- Actual script processes verify argument and environment values, working directory, exit code,
+  bounded stdout/stderr, missing App references, and App launch only after successful exit.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
@@ -52,6 +54,8 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
   environment values, repeat the same launch, change its settings while running, and retry
   after it quits. For an independent Chromium launch, check the separate data directory and
   confirm a target-origin request is observed by the configured proxy.
+- Create a Script from + and run it from Launcher and Library. Verify Last Run, then associate the
+  script with a Local App and exercise both a nonzero and a zero exit code.
 
 Package checks, loopback HTTP, emulation and user-reported acceptance have distinct evidence
 boundaries. Do not infer native Intel or real two-device/provider results from an Apple Silicon build.

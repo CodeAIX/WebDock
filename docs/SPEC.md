@@ -44,9 +44,20 @@ Chromium arguments. The selected application must support the corresponding prox
 Proxy presets hold an endpoint and bypass hosts and are applied when a fresh process starts.
 
 With launch settings, WebDock asks the user to quit an existing app before applying different
-settings. A matching instance opened by this WebDock session can be activated again. Independent
-instances are opt-in for apps that support them. WebDock assigns each independent shortcut for
-a supported Chromium browser a separate local user data directory.
+settings. A matching App process opened by the current WebDock session can be activated again.
+Independent instances are opt-in for apps that support them. For supported Chromium browsers,
+each independent shortcut has a local data directory and a launch record to recognize the same
+running process across WebDock restarts. Quitting the browser permits changed settings to apply.
+
+## Script shortcuts
+
+Use + → Script to select a local script. The default interpreter is /bin/zsh and the default working
+directory is the script’s folder. Advanced settings can change those paths, pass arguments and
+environment variables, and apply a proxy preset through environment variables.
+
+A script can run alone or open a saved Local App shortcut upon successful exit (code 0). The App
+uses its own launch settings. Both actions start on a user click. Last Run shows the exit status and
+the latest 32 KiB of combined script output during the WebDock session.
 
 ## Global Launcher shortcut
 
@@ -78,7 +89,7 @@ most 16 MiB; it is copied atomically to local Appearance/CustomAppIcon.icns.
 
 Codable JSON under Application Support/WebDock, with atomic writes:
 Canonical.json, DeviceBindings.json, Icons/, Backups/, Cache/ and Appearance/.
-LocalLaunches.json stores local App shortcuts and proxy presets. AppData/ holds managed
+LocalLaunches.json stores local App and script shortcuts and proxy presets. AppData/ holds managed
 Chromium data directories. Website sync, export and restore operate on the website library.
 Appearance/language/global-hotkey preferences are stored locally in UserDefaults as applicable.
 

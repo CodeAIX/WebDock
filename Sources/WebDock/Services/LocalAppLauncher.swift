@@ -1,7 +1,8 @@
 import AppKit
+import CryptoKit
 import Foundation
 
-struct LocalAppLaunchRequest: Equatable {
+struct LocalAppLaunchRequest: Codable, Equatable {
     let url: URL
     let arguments: [String]
     let environment: [String: String]
@@ -13,6 +14,7 @@ struct LocalAppLaunchRequest: Equatable {
 
 @MainActor
 protocol LocalRunningApplication: AnyObject {
+    var processIdentifier: pid_t { get }
     var launchDate: Date? { get }
     var isTerminated: Bool { get }
     func activate(options: NSApplication.ActivationOptions) -> Bool
@@ -44,6 +46,12 @@ private struct LocalAppWorkspace: LocalApplicationOpening {
 
 @MainActor
 final class LocalAppLauncher {
+    private struct InstanceReceipt: Codable {
+        let processIdentifier: pid_t
+        let launchDate: Date
+        let fingerprint: Data
+    }
+
     private let workspace: any LocalApplicationOpening
     private let dataRoot: URL
     private var launched: [UUID: (request: LocalAppLaunchRequest, app: any LocalRunningApplication)] = [:]
@@ -103,6 +111,7 @@ final class LocalAppLauncher {
                 throw LocalLaunchError.managedDataDirectory
             }
             let directory = dataRoot.appendingPathComponent(shortcut.id.uuidString, isDirectory: true)
+                .appendingPathComponent(shortcut.bundleIdentifier, isDirectory: true)
             dataDirectory = directory
             arguments.insert("--user-data-dir=\(directory.path)", at: 0)
         }
@@ -112,7 +121,9 @@ final class LocalAppLauncher {
 
     func launch(_ shortcut: LocalAppShortcut, presets: [LaunchProxyPreset]) async throws {
         let request = try request(for: shortcut, presets: presets)
-        guard openingApps.insert(shortcut.bundleIdentifier).inserted else { return }
+        guard openingApps.insert(shortcut.bundleIdentifier).inserted else {
+            throw LocalLaunchError.openingInProgress
+        }
         defer { openingApps.remove(shortcut.bundleIdentifier) }
 
         launched = launched.filter { !$0.value.app.isTerminated }
@@ -123,7 +134,8 @@ final class LocalAppLauncher {
         }
         // An independent Chromium shortcut owns one data directory. Starting it again while
         // the old settings are active would just hand off to the original browser process.
-        if previous?.request.managedDataDirectory != nil { throw LocalLaunchError.alreadyRunning }
+        if let directory = request.managedDataDirectory,
+           previous?.request.managedDataDirectory == directory { throw LocalLaunchError.alreadyRunning }
 
         let needsFreshProcess = request.hasStartupSettings || request.independentInstance
         if needsFreshProcess, !request.independentInstance,
@@ -131,16 +143,43 @@ final class LocalAppLauncher {
             throw LocalLaunchError.alreadyRunning
         }
 
+        var receiptURL: URL?
+        var fingerprint: Data?
         if let directory = request.managedDataDirectory {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let file = directory.deletingLastPathComponent()
+                .appendingPathComponent(directory.lastPathComponent + ".json")
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            let digest = Data(SHA256.hash(data: try encoder.encode(request)))
+            if let data = try? Data(contentsOf: file),
+               let receipt = try? JSONDecoder().decode(InstanceReceipt.self, from: data),
+               let existing = workspace.runningApps(bundleIdentifier: shortcut.bundleIdentifier).first(where: {
+                   !$0.isTerminated && $0.processIdentifier == receipt.processIdentifier && $0.launchDate == receipt.launchDate
+               }) {
+                guard receipt.fingerprint == digest else { throw LocalLaunchError.alreadyRunning }
+                guard existing.activate(options: []) else { throw LocalLaunchError.openFailed }
+                launched[shortcut.id] = (request, existing)
+                return
+            }
+            receiptURL = file
+            fingerprint = digest
         }
+
         let start = Date()
         let app = try await workspace.open(request)
         if needsFreshProcess {
-            guard !app.isTerminated, let launchDate = app.launchDate, launchDate >= start else {
-                throw LocalLaunchError.alreadyRunning
-            }
+            guard !app.isTerminated else { throw LocalLaunchError.openFailed }
+            guard let launchDate = app.launchDate, launchDate >= start else { throw LocalLaunchError.alreadyRunning }
             launched[shortcut.id] = (request, app)
+            if let receiptURL, let fingerprint {
+                let receipt = InstanceReceipt(processIdentifier: app.processIdentifier, launchDate: launchDate,
+                                               fingerprint: fingerprint)
+                if let data = try? JSONEncoder().encode(receipt) {
+                    // A cache write failure does not undo a successful application launch.
+                    try? data.write(to: receiptURL, options: .atomic)
+                }
+            }
         }
     }
 

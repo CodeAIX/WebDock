@@ -5,11 +5,13 @@ import UniformTypeIdentifiers
 struct NewLaunchItemMenu: View {
     let newWebsite: () -> Void
     let newApp: () -> Void
+    let newScript: () -> Void
 
     var body: some View {
         Menu {
             Button(action: newWebsite) { Label(L10n.tr("Website"), systemImage: "globe") }
             Button(action: newApp) { Label(L10n.tr("Local App"), systemImage: "app") }
+            Button(action: newScript) { Label(L10n.tr("Script"), systemImage: "terminal") }
         } label: {
             Image(systemName: "plus")
         }
@@ -57,13 +59,7 @@ struct LocalAppShortcutSheet: View {
                     }
                 }
                 Section(L10n.tr("Proxy Preset")) {
-                    Picker(L10n.tr("Proxy Preset"), selection: $draft.proxyPresetID) {
-                        Text(L10n.tr("None")).tag(nil as UUID?)
-                        ForEach(store.proxies) { preset in Text(preset.name).tag(Optional(preset.id)) }
-                        if let id = draft.proxyPresetID, !store.proxies.contains(where: { $0.id == id }) {
-                            Text(L10n.tr("Missing preset")).tag(Optional(id))
-                        }
-                    }
+                    LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
                     if draft.proxyPresetID != nil {
                         Picker(L10n.tr("Apply Proxy Using"), selection: $draft.proxyMethod) {
                             ForEach(LaunchProxyMethod.allCases) { Text($0.label).tag($0) }
@@ -181,6 +177,21 @@ struct LaunchEnvironmentFields: View {
             Button(L10n.tr("Add Variable")) { entries.append(LaunchEnvironmentValue()) }
             Text(L10n.tr("Values are stored on this Mac. Enter values that do not contain credentials."))
                 .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct LaunchProxyPresetPicker: View {
+    @Binding var selection: UUID?
+    let presets: [LaunchProxyPreset]
+
+    var body: some View {
+        Picker(L10n.tr("Proxy Preset"), selection: $selection) {
+            Text(L10n.tr("None")).tag(nil as UUID?)
+            ForEach(presets) { preset in Text(preset.name).tag(Optional(preset.id)) }
+            if let selection, !presets.contains(where: { $0.id == selection }) {
+                Text(L10n.tr("Missing preset")).tag(Optional(selection))
+            }
         }
     }
 }

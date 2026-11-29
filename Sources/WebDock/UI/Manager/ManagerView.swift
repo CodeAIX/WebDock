@@ -9,6 +9,10 @@ struct ManagerView: View {
     @ObservedObject private var localLaunchStore: LocalLaunchStore
     @State private var appDraft: LocalAppShortcut?
     @State private var pendingAppDelete: LocalAppShortcut?
+    @State private var scriptDraft: LocalScriptShortcut?
+    @State private var scriptReport: LocalScriptShortcut?
+    @State private var pendingScriptDelete: LocalScriptShortcut?
+    @ObservedObject private var scriptLauncher: LocalScriptLauncher
     @ObservedObject private var dataStore: WebDockDataStore
     @State private var selectedID: UUID?
     @State private var editorHasChanges = false
@@ -24,6 +28,7 @@ struct ManagerView: View {
         _navigation = ObservedObject(wrappedValue: environment.libraryNavigation)
         _dataStore = ObservedObject(wrappedValue: environment.dataStore)
         _localLaunchStore = ObservedObject(wrappedValue: environment.localLaunchStore)
+        _scriptLauncher = ObservedObject(wrappedValue: environment.localScriptLauncher)
     }
 
     private var shortcuts: [WebShortcut] {
@@ -47,8 +52,20 @@ struct ManagerView: View {
         localLaunchStore.apps.first { $0.id == selectedID }
     }
 
+    private var localScripts: [LocalScriptShortcut] {
+        guard groupFilter == nil else { return [] }
+        return localLaunchStore.scripts.filter {
+            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
+                || $0.fileName.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var selectedLocalScript: LocalScriptShortcut? {
+        localLaunchStore.scripts.first { $0.id == selectedID }
+    }
+
     private var libraryIDs: [UUID] {
-        dataStore.activeShortcuts.map(\.id) + localLaunchStore.apps.map(\.id)
+        dataStore.activeShortcuts.map(\.id) + localLaunchStore.apps.map(\.id) + localLaunchStore.scripts.map(\.id)
     }
 
     private var selectedShortcut: WebShortcut? {
@@ -61,7 +78,11 @@ struct ManagerView: View {
             VStack(spacing: 10) {
                 HStack {
                     TextField(L10n.tr("Search library"), text: $searchText)
-                    NewLaunchItemMenu(newWebsite: { newShortcut.isPresented = true }, newApp: { appDraft = LocalAppShortcut() })
+                    NewLaunchItemMenu(
+                        newWebsite: { newShortcut.isPresented = true },
+                        newApp: { appDraft = LocalAppShortcut() },
+                        newScript: { scriptDraft = LocalScriptShortcut() }
+                    )
                 }.padding(.horizontal, 12).padding(.top, 12)
                 Picker(L10n.tr("Group"), selection: $groupFilter) {
                     Text(L10n.tr("All Shortcuts")).tag(nil as UUID?)
@@ -83,6 +104,13 @@ struct ManagerView: View {
                 ForEach(localApps) { shortcut in
                     HStack {
                         LocalAppIcon(shortcut: shortcut, size: 24)
+                        Text(shortcut.name).lineLimit(1)
+                    }
+                    .tag(shortcut.id)
+                }
+                ForEach(localScripts) { shortcut in
+                    HStack {
+                        ScriptShortcutIcon(size: 24)
                         Text(shortcut.name).lineLimit(1)
                     }
                     .tag(shortcut.id)
@@ -121,6 +149,8 @@ struct ManagerView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(20)
+            } else if let shortcut = selectedLocalScript {
+                scriptDetails(shortcut)
             } else {
                 WebDockEmptyStateView(
                     title: L10n.tr("Select a Shortcut"),
@@ -155,6 +185,31 @@ struct ManagerView: View {
                 pendingAppDelete = nil
             }
         }
+        .sheet(item: $scriptDraft) { draft in
+            LocalScriptShortcutSheet(store: localLaunchStore, launcher: scriptLauncher, draft: draft) { shortcut in
+                groupFilter = nil
+                searchText = ""
+                requestSelection(shortcut.id)
+            }
+        }
+        .sheet(item: $scriptReport) { shortcut in
+            ScriptRunSheet(name: shortcut.name, id: shortcut.id, launcher: scriptLauncher)
+        }
+        .confirmationDialog(
+            L10n.tr("Delete “%@”?", pendingScriptDelete?.name ?? L10n.tr("Shortcut")),
+            isPresented: Binding(get: { pendingScriptDelete != nil }, set: { if !$0 { pendingScriptDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(L10n.tr("Delete Shortcut"), role: .destructive) {
+                if let pendingScriptDelete {
+                    do {
+                        try localLaunchStore.delete(pendingScriptDelete)
+                        scriptLauncher.forget(pendingScriptDelete.id)
+                    } catch { NSAlert(error: error).runModal() }
+                }
+                pendingScriptDelete = nil
+            }
+        }
         .onAppear {
             if selectedID == nil { selectedID = navigation.shortcutID ?? libraryIDs.first }
         }
@@ -173,6 +228,30 @@ struct ManagerView: View {
             selectedID = ids.first
         }
     }
+    private func scriptDetails(_ shortcut: LocalScriptShortcut) -> some View {
+        let state = scriptLauncher.runs[shortcut.id]
+        return VStack(spacing: 14) {
+            ScriptShortcutIcon(size: 64)
+            Text(shortcut.name).font(.title2)
+            Text(shortcut.scriptPath).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+            ScriptRunSummary(state: state)
+            HStack {
+                Button(L10n.tr("Run Script")) {
+                    Task {
+                        await scriptLauncher.run(shortcut, apps: localLaunchStore.apps, presets: localLaunchStore.proxies)
+                    }
+                }
+                .disabled(state?.isRunning == true)
+                Button(L10n.tr("Last Run…")) { scriptReport = shortcut }.disabled(state == nil)
+                Button(L10n.tr("Edit")) { scriptDraft = shortcut }
+                Button(L10n.tr("Delete…"), role: .destructive) { pendingScriptDelete = shortcut }
+                    .disabled(state?.isRunning == true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(20)
+    }
+
     private func requestSelection(_ id: UUID?) {
         guard id != selectedID else { return }
         if editorHasChanges { pendingSelection = id; showDiscardChanges = true }

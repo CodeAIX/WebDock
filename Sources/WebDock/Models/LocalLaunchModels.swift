@@ -69,7 +69,7 @@ struct LaunchProxyPreset: Identifiable, Codable, Equatable {
 enum LocalLaunchError: LocalizedError, Equatable {
     case missingName, missingApplication, invalidArgument, invalidEnvironment
     case invalidProxy, missingProxy, proxyConflict, unsupportedChromiumProxy
-    case managedDataDirectory, alreadyRunning, openFailed, storeUnavailable
+    case managedDataDirectory, alreadyRunning, openingInProgress, openFailed, storeUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -83,8 +83,62 @@ enum LocalLaunchError: LocalizedError, Equatable {
         case .unsupportedChromiumProxy: L10n.tr("Chromium proxy presets use HTTP, HTTPS or SOCKS5 URLs.")
         case .managedDataDirectory: L10n.tr("WebDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument.")
         case .alreadyRunning: L10n.tr("This app is already running. Quit it, then open this shortcut to apply its launch settings.")
+        case .openingInProgress: L10n.tr("This App is already opening.")
         case .openFailed: L10n.tr("macOS could not launch the application.")
         case .storeUnavailable: L10n.tr("The local launch library could not be read. Check LocalLaunches.json before editing.")
+        }
+    }
+}
+
+struct LocalScriptShortcut: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var name = ""
+    var scriptPath = ""
+    var interpreterPath = "/bin/zsh"
+    var workingDirectory = ""
+    var arguments: [String] = []
+    var environment: [LaunchEnvironmentValue] = []
+    var proxyPresetID: UUID?
+    var appAfterSuccessID: UUID?
+
+    var scriptURL: URL { URL(fileURLWithPath: scriptPath) }
+    var fileName: String { scriptURL.lastPathComponent }
+
+    func validate() throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw LocalLaunchError.missingName
+        }
+        guard scriptPath.hasPrefix("/"),
+              (try? scriptURL.resolvingSymlinksInPath().resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+              FileManager.default.isReadableFile(atPath: scriptPath) else {
+            throw LocalScriptError.missingScript
+        }
+        guard interpreterPath.hasPrefix("/"),
+              FileManager.default.isExecutableFile(atPath: interpreterPath),
+              (try? URL(fileURLWithPath: interpreterPath).resolvingSymlinksInPath()
+                .resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
+            throw LocalScriptError.missingInterpreter
+        }
+        if !workingDirectory.isEmpty {
+            var directory: ObjCBool = false
+            guard workingDirectory.hasPrefix("/"),
+                  FileManager.default.fileExists(atPath: workingDirectory, isDirectory: &directory),
+                  directory.boolValue else { throw LocalScriptError.missingWorkingDirectory }
+        }
+        guard arguments.allSatisfy({ !$0.contains("\0") }) else { throw LocalLaunchError.invalidArgument }
+        _ = try LaunchEnvironmentValue.dictionary(environment)
+    }
+}
+
+enum LocalScriptError: LocalizedError {
+    case missingScript, missingInterpreter, missingWorkingDirectory, missingApp
+
+    var errorDescription: String? {
+        switch self {
+        case .missingScript: L10n.tr("Select a readable local script file.")
+        case .missingInterpreter: L10n.tr("Select an executable interpreter on this Mac.")
+        case .missingWorkingDirectory: L10n.tr("Select an existing working directory.")
+        case .missingApp: L10n.tr("The App shortcut selected for this script is missing. Edit this script to choose another.")
         }
     }
 }

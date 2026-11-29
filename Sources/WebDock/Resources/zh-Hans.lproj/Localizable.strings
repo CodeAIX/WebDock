@@ -322,3 +322,31 @@
 "Search shortcuts" = "搜索快捷方式";
 "Click + to create a shortcut." = "点按 + 创建快捷方式。";
 "Choose a shortcut to view or edit its launch settings." = "选择快捷方式以查看或编辑启动设置。";
+
+/* Local script launch */
+"This App is already opening." = "此 App 正在启动。";
+"Select a readable local script file." = "请选择本机可读的脚本文件。";
+"Select an executable interpreter on this Mac." = "请选择此 Mac 上可执行的解释器。";
+"Select an existing working directory." = "请选择已有的工作目录。";
+"The App shortcut selected for this script is missing. Edit this script to choose another." = "此脚本关联的 App 快捷方式已不存在。请编辑脚本并重新选择。";
+"Script" = "脚本";
+"New Script" = "新建脚本";
+"Edit Script" = "编辑脚本";
+"No script selected" = "尚未选择脚本";
+"Choose Script…" = "选择脚本…";
+"Open App After Success" = "成功后打开 App";
+"Missing App shortcut" = "App 快捷方式已不存在";
+"The App uses the launch settings from its own shortcut." = "App 会使用其快捷方式中的启动设置。";
+"Interpreter Path" = "解释器路径";
+"Choose Interpreter…" = "选择解释器…";
+"Script’s folder" = "脚本所在文件夹";
+"Use Script’s Folder" = "使用脚本所在文件夹";
+"Run Script" = "运行脚本";
+"Last Run…" = "最近一次运行…";
+"Running script…" = "正在运行脚本…";
+"Script completed. Opening App…" = "脚本已完成，正在打开 App…";
+"Script ended with signal %d." = "脚本因信号 %d 终止。";
+"Script exited with code %d." = "脚本已退出，退出码为 %d。";
+"Script completed and App opened." = "脚本已完成，App 已打开。";
+"This script has not run in this WebDock session." = "此脚本在本次 WebDock 会话中尚未运行。";
+"No output." = "无输出。";

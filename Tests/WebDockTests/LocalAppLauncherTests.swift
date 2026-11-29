@@ -133,6 +133,133 @@ final class LocalAppLauncherTests: XCTestCase {
         XCTAssertEqual(workspace.requests.map(\.arguments), [["--setting"], ["--different"], ["--different"]])
     }
 
+    func testIndependentBrowserReopensOwnedProcessAcrossLauncherSessions() async throws {
+        let root = try makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let workspace = RecordingAppWorkspace()
+        let firstLauncher = LocalAppLauncher(rootURL: root, workspace: workspace)
+        var shortcut = try makeApp(in: root, bundleID: "com.google.Chrome")
+        shortcut.independentInstance = true
+        shortcut.arguments = ["--profile-setting"]
+        try await firstLauncher.launch(shortcut, presets: [])
+        let app = try XCTUnwrap(workspace.running.first)
+
+        let secondLauncher = LocalAppLauncher(rootURL: root, workspace: workspace)
+        try await secondLauncher.launch(shortcut, presets: [])
+        XCTAssertEqual(app.activations, 1)
+        XCTAssertEqual(workspace.requests.count, 1)
+
+        shortcut.arguments = ["--new-profile-setting"]
+        do {
+            try await secondLauncher.launch(shortcut, presets: [])
+            XCTFail("Expected existing instance warning")
+        } catch LocalLaunchError.alreadyRunning {}
+        XCTAssertEqual(workspace.requests.count, 1)
+
+        app.isTerminated = true
+        try await secondLauncher.launch(shortcut, presets: [])
+        XCTAssertEqual(workspace.requests.count, 2)
+    }
+
+    func testScriptReceivesArgumentsWorkingDirectoryAndEnvironmentAndCapturesBothStreams() async throws {
+        let root = try makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let launcher = LocalScriptLauncher(appLauncher: LocalAppLauncher(rootURL: root, workspace: RecordingAppWorkspace()))
+        let directory = root.appendingPathComponent("A work directory", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try "working-directory-marker".write(to: directory.appendingPathComponent("cwd-marker"),
+                                               atomically: true, encoding: .utf8)
+        let scriptURL = root.appendingPathComponent("a script.zsh")
+        try """
+        printf '%s\\n' "$1" "$2" "$WEBDOCK_TEST" "$http_proxy"
+        /bin/cat ./cwd-marker
+        echo
+        echo stderr-marker >&2
+        exit 17
+        """.write(to: scriptURL, atomically: true, encoding: .utf8)
+        let proxy = LaunchProxyPreset(name: "Proxy", endpoint: "http://127.0.0.1:7890")
+        let shortcut = LocalScriptShortcut(name: "Script", scriptPath: scriptURL.path, workingDirectory: directory.path,
+                                           arguments: ["one value with spaces", "$HOME; *"],
+                                           environment: [LaunchEnvironmentValue(name: "WEBDOCK_TEST", value: "some value")],
+                                           proxyPresetID: proxy.id)
+        await launcher.run(shortcut, apps: [], presets: [proxy])
+        let expected = [
+            "one value with spaces", "$HOME; *", "some value", proxy.endpoint,
+            "working-directory-marker", "stderr-marker", ""
+        ].joined(separator: "\n")
+        XCTAssertEqual(launcher.runs[shortcut.id], .exited(status: 17, signalled: false, output: expected))
+    }
+
+    func testScriptOnlyOpensConfiguredAppAfterSuccessfulExit() async throws {
+        let root = try makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let workspace = RecordingAppWorkspace()
+        let launcher = LocalScriptLauncher(appLauncher: LocalAppLauncher(rootURL: root, workspace: workspace))
+        let scriptURL = root.appendingPathComponent("prepare.zsh")
+        var app = try makeApp(in: root)
+        app.environment = [LaunchEnvironmentValue(name: "WEBDOCK_TEST", value: "app value")]
+        app.arguments = ["app-only-argument"]
+        var shortcut = LocalScriptShortcut(name: "Prepare", scriptPath: scriptURL.path, arguments: ["12"],
+                                           environment: [LaunchEnvironmentValue(name: "WEBDOCK_TEST", value: "script value")],
+                                           appAfterSuccessID: app.id)
+        try "echo \"$WEBDOCK_TEST\"; exit \"$1\"".write(to: scriptURL, atomically: true, encoding: .utf8)
+
+        await launcher.run(shortcut, apps: [app], presets: [])
+        XCTAssertEqual(launcher.runs[shortcut.id], .exited(status: 12, signalled: false, output: "script value\n"))
+        XCTAssertTrue(workspace.requests.isEmpty)
+
+        shortcut.arguments = ["0"]
+        await launcher.run(shortcut, apps: [app], presets: [])
+        XCTAssertEqual(launcher.runs[shortcut.id], .appOpened("script value\n"))
+        XCTAssertEqual(workspace.requests.map(\.arguments), [app.arguments])
+        XCTAssertEqual(workspace.requests.first?.environment["WEBDOCK_TEST"], "app value")
+    }
+
+    func testScriptKeepsOnlyRecentOutputAndDoesNotWaitForDetachedWriters() async throws {
+        let root = try makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scriptURL = root.appendingPathComponent("output.zsh")
+        try """
+        printf 'first marker\\n'
+        /bin/dd if=/dev/zero bs=65536 count=4 2>/dev/null | /usr/bin/tr '\\0' x
+        printf 'final marker\\n'
+        /bin/sleep 4 &
+        """.write(to: scriptURL, atomically: true, encoding: .utf8)
+        let launcher = LocalScriptLauncher(appLauncher: LocalAppLauncher(rootURL: root, workspace: RecordingAppWorkspace()))
+        let shortcut = LocalScriptShortcut(name: "Output", scriptPath: scriptURL.path)
+        let start = Date()
+        await launcher.run(shortcut, apps: [], presets: [])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 3.5)
+        guard case .exited(let status, false, let output) = launcher.runs[shortcut.id] else {
+            return XCTFail("Expected a normal exit")
+        }
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(output.utf8.count, 32 * 1024)
+        XCTAssertTrue(output.hasSuffix("final marker\n"))
+        XCTAssertFalse(output.contains("first marker"))
+    }
+
+    func testScriptPathStaysLocalAndMissingDependencyStopsBeforeExecution() async throws {
+        let root = try makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let environment = try AppEnvironment(rootURL: root, isValidation: true)
+        let scriptURL = root.appendingPathComponent("launch script.zsh")
+        let witness = root.appendingPathComponent("witness")
+        try "echo ran > \"$1\"".write(to: scriptURL, atomically: true, encoding: .utf8)
+        let shortcut = LocalScriptShortcut(name: "Script", scriptPath: scriptURL.path, arguments: [witness.path],
+                                           appAfterSuccessID: UUID())
+        let store = environment.localLaunchStore
+        try store.save(shortcut)
+        XCTAssertEqual(LocalLaunchStore(rootURL: root).scripts, [shortcut])
+        let url = root.appendingPathComponent("portable.webdockbackup")
+        try environment.backupService.exportPortable(to: url)
+        XCTAssertFalse(try String(contentsOf: url, encoding: .utf8).contains(scriptURL.lastPathComponent))
+        let launcher = environment.localScriptLauncher
+        await launcher.run(shortcut, apps: [], presets: [])
+        guard case .failed = launcher.runs[shortcut.id] else { return XCTFail("Expected missing App error") }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: witness.path))
+    }
+
     private func makeRoot() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -155,6 +282,7 @@ final class LocalAppLauncherTests: XCTestCase {
 
 @MainActor
 private final class RecordingRunningApp: LocalRunningApplication {
+    let processIdentifier: pid_t = 42
     let launchDate: Date?
     var isTerminated = false
     private(set) var activations = 0

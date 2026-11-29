@@ -72,11 +72,13 @@ struct ShortcutTileView: View {
 private enum LauncherItem: Identifiable {
     case website(WebShortcut)
     case app(LocalAppShortcut)
+    case script(LocalScriptShortcut)
 
     var id: UUID {
         switch self {
         case .website(let shortcut): shortcut.id
         case .app(let shortcut): shortcut.id
+        case .script(let shortcut): shortcut.id
         }
     }
 
@@ -84,6 +86,7 @@ private enum LauncherItem: Identifiable {
         switch self {
         case .website(let shortcut): shortcut.displayName
         case .app(let shortcut): shortcut.name
+        case .script(let shortcut): shortcut.name
         }
     }
 }
@@ -175,6 +178,9 @@ struct LauncherView: View {
     @ObservedObject private var localLaunchStore: LocalLaunchStore
     @State private var pendingDelete: LauncherItem?
     @State private var appDraft: LocalAppShortcut?
+    @State private var scriptDraft: LocalScriptShortcut?
+    @State private var scriptReport: LocalScriptShortcut?
+    @ObservedObject private var scriptLauncher: LocalScriptLauncher
     @FocusState private var searchFocused: Bool
     @State private var searchText = ""
     @State private var errorMessage: String?
@@ -189,6 +195,7 @@ struct LauncherView: View {
         self.onPrepareSettings = onPrepareSettings
         _dataStore = ObservedObject(wrappedValue: environment.dataStore)
         _localLaunchStore = ObservedObject(wrappedValue: environment.localLaunchStore)
+        _scriptLauncher = ObservedObject(wrappedValue: environment.localScriptLauncher)
     }
 
     private var shortcuts: [WebShortcut] {
@@ -214,7 +221,11 @@ struct LauncherView: View {
             searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
                 || $0.appName.localizedCaseInsensitiveContains(searchText)
         }
-        return websites + apps.map(LauncherItem.app)
+        let scripts = localLaunchStore.scripts.filter {
+            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
+                || $0.fileName.localizedCaseInsensitiveContains(searchText)
+        }
+        return websites + apps.map(LauncherItem.app) + scripts.map(LauncherItem.script)
     }
 
     private var canReorder: Bool { searchText.isEmpty && selectedGroupID == nil }
@@ -239,7 +250,11 @@ struct LauncherView: View {
             }
             .padding(10)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
-            NewLaunchItemMenu(newWebsite: { newShortcut.isPresented = true }, newApp: { appDraft = LocalAppShortcut() })
+            NewLaunchItemMenu(
+                newWebsite: { newShortcut.isPresented = true },
+                newApp: { appDraft = LocalAppShortcut() },
+                newScript: { scriptDraft = LocalScriptShortcut() }
+            )
             Button(action: onOpenManager) { Image(systemName: "bookmark") }
                 .help(L10n.tr("Manage shortcuts (⌘2)"))
                 .accessibilityLabel(L10n.tr("Manage shortcuts"))
@@ -339,6 +354,12 @@ struct LauncherView: View {
         .sheet(item: $appDraft) { draft in
             LocalAppShortcutSheet(store: localLaunchStore, launcher: environment.localAppLauncher, draft: draft)
         }
+        .sheet(item: $scriptDraft) { draft in
+            LocalScriptShortcutSheet(store: localLaunchStore, launcher: scriptLauncher, draft: draft)
+        }
+        .sheet(item: $scriptReport) { shortcut in
+            ScriptRunSheet(name: shortcut.name, id: shortcut.id, launcher: scriptLauncher)
+        }
         .sheet(isPresented: $showBrowserAccessOnboarding) {
             BrowserAccessOnboardingView(browserCatalog: environment.browserCatalog)
         }
@@ -354,7 +375,8 @@ struct LauncherView: View {
             dragState.lastTargetID = nil
         }
         .onDeleteCommand {
-            if let focusedShortcutID { pendingDelete = items.first { $0.id == focusedShortcutID } }
+            guard let focusedShortcutID, scriptLauncher.runs[focusedShortcutID]?.isRunning != true else { return }
+            pendingDelete = items.first { $0.id == focusedShortcutID }
         }
         .onExitCommand { NSApp.keyWindow?.orderOut(nil) }
         .confirmationDialog(L10n.tr("Delete “%@”?", pendingDelete?.name ?? L10n.tr("Shortcut")), isPresented: Binding(
@@ -364,6 +386,11 @@ struct LauncherView: View {
                 switch pendingDelete {
                 case .website(let shortcut): perform { try environment.shortcutStore.delete(shortcut) }
                 case .app(let shortcut): perform { try localLaunchStore.delete(shortcut) }
+                case .script(let shortcut):
+                    perform {
+                        try localLaunchStore.delete(shortcut)
+                        scriptLauncher.forget(shortcut.id)
+                    }
                 case nil: break
                 }
                 pendingDelete = nil
@@ -454,6 +481,26 @@ struct LauncherView: View {
                 }
                 Button(L10n.tr("Delete…"), role: .destructive) { pendingDelete = item }
             }
+        case .script(let shortcut):
+            let isRunning = scriptLauncher.runs[shortcut.id]?.isRunning == true
+            LocalLaunchTile(name: shortcut.name,
+                            subtitle: isRunning ? L10n.tr("Running script…") : L10n.tr("Script")) {
+                ScriptShortcutIcon(size: iconSize)
+            } action: {
+                open(item)
+            }
+            .contextMenu {
+                Button(L10n.tr("Run Script")) { open(item) }.disabled(isRunning)
+                Button(L10n.tr("Last Run…")) { scriptReport = shortcut }
+                    .disabled(scriptLauncher.runs[shortcut.id] == nil)
+                Button(L10n.tr("Edit")) { scriptDraft = shortcut }
+                Button(L10n.tr("Duplicate")) {
+                    var copy = shortcut
+                    copy.id = UUID()
+                    scriptDraft = copy
+                }
+                Button(L10n.tr("Delete…"), role: .destructive) { pendingDelete = item }.disabled(isRunning)
+            }
         }
     }
 
@@ -466,6 +513,21 @@ struct LauncherView: View {
             Task {
                 do { try await environment.localAppLauncher.launch(shortcut, presets: localLaunchStore.proxies) }
                 catch { errorMessage = L10n.errorDescription(error) }
+            }
+        case .script(let shortcut):
+            focusedShortcutID = nil
+            searchFocused = false
+            if shortcut.appAfterSuccessID == nil || scriptLauncher.runs[shortcut.id]?.isRunning == true {
+                scriptReport = shortcut
+            }
+            Task {
+                await scriptLauncher.run(shortcut, apps: localLaunchStore.apps, presets: localLaunchStore.proxies)
+                if shortcut.appAfterSuccessID != nil, let state = scriptLauncher.runs[shortcut.id] {
+                    switch state {
+                    case .failed, .exited: errorMessage = state.summary
+                    default: break
+                    }
+                }
             }
         }
     }

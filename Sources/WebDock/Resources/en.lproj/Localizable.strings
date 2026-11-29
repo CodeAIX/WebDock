@@ -322,3 +322,31 @@
 "Search shortcuts" = "Search shortcuts";
 "Click + to create a shortcut." = "Click + to create a shortcut.";
 "Choose a shortcut to view or edit its launch settings." = "Choose a shortcut to view or edit its launch settings.";
+
+/* Local script launch */
+"This App is already opening." = "This App is already opening.";
+"Select a readable local script file." = "Select a readable local script file.";
+"Select an executable interpreter on this Mac." = "Select an executable interpreter on this Mac.";
+"Select an existing working directory." = "Select an existing working directory.";
+"The App shortcut selected for this script is missing. Edit this script to choose another." = "The App shortcut selected for this script is missing. Edit this script to choose another.";
+"Script" = "Script";
+"New Script" = "New Script";
+"Edit Script" = "Edit Script";
+"No script selected" = "No script selected";
+"Choose Script…" = "Choose Script…";
+"Open App After Success" = "Open App After Success";
+"Missing App shortcut" = "Missing App shortcut";
+"The App uses the launch settings from its own shortcut." = "The App uses the launch settings from its own shortcut.";
+"Interpreter Path" = "Interpreter Path";
+"Choose Interpreter…" = "Choose Interpreter…";
+"Script’s folder" = "Script’s folder";
+"Use Script’s Folder" = "Use Script’s Folder";
+"Run Script" = "Run Script";
+"Last Run…" = "Last Run…";
+"Running script…" = "Running script…";
+"Script completed. Opening App…" = "Script completed. Opening App…";
+"Script ended with signal %d." = "Script ended with signal %d.";
+"Script exited with code %d." = "Script exited with code %d.";
+"Script completed and App opened." = "Script completed and App opened.";
+"This script has not run in this WebDock session." = "This script has not run in this WebDock session.";
+"No output." = "No output.";
