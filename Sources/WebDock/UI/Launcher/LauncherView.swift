@@ -69,6 +69,43 @@ struct ShortcutTileView: View {
     }
 }
 
+private enum LauncherItem: Identifiable {
+    case website(WebShortcut)
+    case app(LocalAppShortcut)
+
+    var id: UUID {
+        switch self {
+        case .website(let shortcut): shortcut.id
+        case .app(let shortcut): shortcut.id
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .website(let shortcut): shortcut.displayName
+        case .app(let shortcut): shortcut.name
+        }
+    }
+}
+
+struct LocalAppIcon: View {
+    let shortcut: LocalAppShortcut
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if FileManager.default.fileExists(atPath: shortcut.appPath) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: shortcut.appPath)).resizable()
+            } else {
+                Image(systemName: "app").resizable().foregroundStyle(.secondary)
+            }
+        }
+        .aspectRatio(contentMode: .fit)
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
 private let shortcutDragType = UTType.text
 
 private final class LauncherDragState: ObservableObject {
@@ -135,7 +172,9 @@ struct LauncherView: View {
     @AppStorage("WebDock.gridDensity") private var densityRaw = GridDensity.standard.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focusedShortcutID: UUID?
-    @State private var pendingDelete: WebShortcut?
+    @ObservedObject private var localLaunchStore: LocalLaunchStore
+    @State private var pendingDelete: LauncherItem?
+    @State private var appDraft: LocalAppShortcut?
     @FocusState private var searchFocused: Bool
     @State private var searchText = ""
     @State private var errorMessage: String?
@@ -149,6 +188,7 @@ struct LauncherView: View {
         self.onOpenManager = onOpenManager
         self.onPrepareSettings = onPrepareSettings
         _dataStore = ObservedObject(wrappedValue: environment.dataStore)
+        _localLaunchStore = ObservedObject(wrappedValue: environment.localLaunchStore)
     }
 
     private var shortcuts: [WebShortcut] {
@@ -167,6 +207,16 @@ struct LauncherView: View {
         }
     }
 
+    private var items: [LauncherItem] {
+        let websites = filtered.map(LauncherItem.website)
+        guard selectedGroupID == nil else { return websites }
+        let apps = localLaunchStore.apps.filter {
+            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
+                || $0.appName.localizedCaseInsensitiveContains(searchText)
+        }
+        return websites + apps.map(LauncherItem.app)
+    }
+
     private var canReorder: Bool { searchText.isEmpty && selectedGroupID == nil }
 
     private var topBar: some View {
@@ -178,20 +228,18 @@ struct LauncherView: View {
             .accessibilityLabel(L10n.tr("Toggle sidebar"))
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(L10n.tr("Search websites"), text: $searchText)
+                TextField(L10n.tr("Search shortcuts"), text: $searchText)
                     .textFieldStyle(.plain)
                     .focused($searchFocused)
                     .accessibilityIdentifier("launcher.search")
                     .onSubmit {
-                        if filtered.count == 1, let shortcut = filtered.first { launch(shortcut) }
-                        else { searchFocused = false; focusedShortcutID = filtered.first?.id }
+                        if items.count == 1, let item = items.first { open(item) }
+                        else { searchFocused = false; focusedShortcutID = items.first?.id }
                     }
             }
             .padding(10)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
-            Button { newShortcut.isPresented = true } label: { Image(systemName: "plus") }
-                .help(L10n.tr("New shortcut (⌘N)"))
-                .accessibilityLabel(L10n.tr("New shortcut"))
+            NewLaunchItemMenu(newWebsite: { newShortcut.isPresented = true }, newApp: { appDraft = LocalAppShortcut() })
             Button(action: onOpenManager) { Image(systemName: "bookmark") }
                 .help(L10n.tr("Manage shortcuts (⌘2)"))
                 .accessibilityLabel(L10n.tr("Manage shortcuts"))
@@ -275,8 +323,8 @@ struct LauncherView: View {
         }
         .background(LauncherReturnKey {
             guard !searchFocused, let focusedShortcutID,
-                  let shortcut = filtered.first(where: { $0.id == focusedShortcutID }) else { return false }
-            launch(shortcut)
+                  let item = items.first(where: { $0.id == focusedShortcutID }) else { return false }
+            open(item)
             return true
         })
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -287,6 +335,9 @@ struct LauncherView: View {
         }
         .sheet(isPresented: $newShortcut.isPresented) {
             NewShortcutSheet(environment: environment)
+        }
+        .sheet(item: $appDraft) { draft in
+            LocalAppShortcutSheet(store: localLaunchStore, launcher: environment.localAppLauncher, draft: draft)
         }
         .sheet(isPresented: $showBrowserAccessOnboarding) {
             BrowserAccessOnboardingView(browserCatalog: environment.browserCatalog)
@@ -303,14 +354,18 @@ struct LauncherView: View {
             dragState.lastTargetID = nil
         }
         .onDeleteCommand {
-            if let focusedShortcutID { pendingDelete = filtered.first { $0.id == focusedShortcutID } }
+            if let focusedShortcutID { pendingDelete = items.first { $0.id == focusedShortcutID } }
         }
         .onExitCommand { NSApp.keyWindow?.orderOut(nil) }
-        .confirmationDialog(L10n.tr("Delete “%@”?", pendingDelete?.displayName ?? L10n.tr("Shortcut")), isPresented: Binding(
+        .confirmationDialog(L10n.tr("Delete “%@”?", pendingDelete?.name ?? L10n.tr("Shortcut")), isPresented: Binding(
             get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
         ), titleVisibility: .visible) {
             Button(L10n.tr("Delete Shortcut"), role: .destructive) {
-                if let shortcut = pendingDelete { perform { try environment.shortcutStore.delete(shortcut) } }
+                switch pendingDelete {
+                case .website(let shortcut): perform { try environment.shortcutStore.delete(shortcut) }
+                case .app(let shortcut): perform { try localLaunchStore.delete(shortcut) }
+                case nil: break
+                }
                 pendingDelete = nil
             }
             Button(L10n.tr("Cancel"), role: .cancel) { pendingDelete = nil }
@@ -329,12 +384,12 @@ struct LauncherView: View {
     }
 
     @ViewBuilder private var grid: some View {
-        if filtered.isEmpty {
+        if items.isEmpty {
             WebDockEmptyStateView(
                 title: L10n.tr("No Shortcuts"),
                 systemImage: "globe",
                 message: searchText.isEmpty && selectedGroupID == nil
-                    ? L10n.tr("Click + to create your first website launch rule.")
+                    ? L10n.tr("Click + to create a shortcut.")
                     : L10n.tr("No shortcuts match your search.")
             )
         } else {
@@ -344,29 +399,12 @@ struct LauncherView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount), spacing: 16) {
-                            ForEach(filtered, id: \.id) { shortcut in
-                                ShortcutTileView(shortcut: shortcut,
-                                    resolution: environment.deviceBindingResolver.resolution(for: shortcut),
-                                    iconService: environment.iconService
-                                ) { launch(shortcut) }
-                                .id(shortcut.id)
-                                .focusable()
-                                .focused($focusedShortcutID, equals: shortcut.id)
-                                .onMoveCommand { direction in moveFocus(from: shortcut.id, direction: direction, columns: columnCount) }
-                                .contextMenu { shortcutMenu(shortcut) }
-                                .onDrag {
-                                    guard canReorder else { return NSItemProvider() }
-                                    dragState.generation += 1
-                                    dragState.requestSequence = 0
-                                    dragState.sourceID = shortcut.id
-                                    dragState.lastTargetID = nil
-                                    let token = "WebDock:" + shortcut.id.uuidString + ":" + UUID().uuidString
-                                    dragState.token = token
-                                    return NSItemProvider(object: token as NSString)
-                                }
-                                .onDrop(of: [shortcutDragType], delegate: ShortcutReorderDropDelegate(
-                                    targetID: shortcut.id, canReorder: canReorder,
-                                    dragState: dragState, performMove: moveShortcut))
+                            ForEach(items) { item in
+                                tile(item, iconSize: density.iconSize)
+                                    .id(item.id)
+                                    .focusable()
+                                    .focused($focusedShortcutID, equals: item.id)
+                                    .onMoveCommand { direction in moveFocus(from: item.id, direction: direction, columns: columnCount) }
                             }
                         }
                         .padding(4)
@@ -379,12 +417,65 @@ struct LauncherView: View {
         }
     }
 
+    @ViewBuilder private func tile(_ item: LauncherItem, iconSize: CGFloat) -> some View {
+        switch item {
+        case .website(let shortcut):
+            ShortcutTileView(shortcut: shortcut,
+                resolution: environment.deviceBindingResolver.resolution(for: shortcut),
+                iconService: environment.iconService
+            ) { launch(shortcut) }
+            .contextMenu { shortcutMenu(shortcut) }
+            .onDrag {
+                guard canReorder else { return NSItemProvider() }
+                dragState.generation += 1
+                dragState.requestSequence = 0
+                dragState.sourceID = shortcut.id
+                dragState.lastTargetID = nil
+                let token = "WebDock:" + shortcut.id.uuidString + ":" + UUID().uuidString
+                dragState.token = token
+                return NSItemProvider(object: token as NSString)
+            }
+            .onDrop(of: [shortcutDragType], delegate: ShortcutReorderDropDelegate(
+                targetID: shortcut.id, canReorder: canReorder,
+                dragState: dragState, performMove: moveShortcut))
+        case .app(let shortcut):
+            LocalLaunchTile(name: shortcut.name, subtitle: L10n.tr("Local App")) {
+                LocalAppIcon(shortcut: shortcut, size: iconSize)
+            } action: {
+                open(item)
+            }
+            .contextMenu {
+                Button(L10n.tr("Open")) { open(item) }
+                Button(L10n.tr("Edit")) { appDraft = shortcut }
+                Button(L10n.tr("Duplicate")) {
+                    var copy = shortcut
+                    copy.id = UUID()
+                    appDraft = copy
+                }
+                Button(L10n.tr("Delete…"), role: .destructive) { pendingDelete = item }
+            }
+        }
+    }
+
+    private func open(_ item: LauncherItem) {
+        switch item {
+        case .website(let shortcut): launch(shortcut)
+        case .app(let shortcut):
+            focusedShortcutID = nil
+            searchFocused = false
+            Task {
+                do { try await environment.localAppLauncher.launch(shortcut, presets: localLaunchStore.proxies) }
+                catch { errorMessage = L10n.errorDescription(error) }
+            }
+        }
+    }
+
     private func moveFocus(from id: UUID, direction: MoveCommandDirection, columns: Int) {
-        guard let index = filtered.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         let offset: Int
         switch direction { case .left: offset = -1; case .right: offset = 1; case .up: offset = -columns; case .down: offset = columns; @unknown default: return }
-        let next = min(max(0, index + offset), filtered.count - 1)
-        focusedShortcutID = filtered[next].id
+        let next = min(max(0, index + offset), items.count - 1)
+        focusedShortcutID = items[next].id
     }
 
     @ViewBuilder private func shortcutMenu(_ shortcut: WebShortcut) -> some View {
@@ -406,7 +497,7 @@ struct LauncherView: View {
             }
         }
         Divider()
-        Button(L10n.tr("Delete…"), role: .destructive) { pendingDelete = shortcut }
+        Button(L10n.tr("Delete…"), role: .destructive) { pendingDelete = .website(shortcut) }
     }
 
     private func perform(_ action: () throws -> Void) {
@@ -451,5 +542,42 @@ private struct LauncherSettingsButton: View {
             onPrepareSettings()
             openSettings()
         } label: { Image(systemName: "gearshape") }
+    }
+}
+
+private struct LocalLaunchTile<Icon: View>: View {
+    let name: String
+    let subtitle: String
+    @ViewBuilder let icon: () -> Icon
+    let action: () -> Void
+
+    @AppStorage("WebDock.subtitleMode") private var subtitleMode = "account"
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                icon()
+                Text(name).font(.caption).lineLimit(1)
+                if subtitleMode != "hidden" {
+                    Text(subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(isHovered ? Color.primary.opacity(0.06) : .clear,
+                        in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .scaleEffect(isHovered && !reduceMotion ? 1.025 : 1)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHovered)
+        .onHover { isHovered = $0 }
+        .help(name)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(name)
+        .accessibilityHint(subtitle)
+        .accessibilityAddTraits(.isButton)
     }
 }

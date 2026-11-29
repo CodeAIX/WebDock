@@ -93,11 +93,18 @@ WebDock uses Codable JSON instead of SwiftData:
 Application Support/WebDock/
   Canonical.json
   DeviceBindings.json
+  LocalLaunches.json
+  AppData/
   Backups/
   Cache/
 ```
 
 Writes use atomic replacement. This avoids a macOS 14-only persistence dependency and keeps the portable model directly inspectable.
+
+Local App shortcuts and proxy presets are stored separately in LocalLaunches.json.
+Application paths, launch arguments, environment values and proxy settings stay on this Mac.
+Managed Chromium directories live under AppData/. Both locations sit outside website sync,
+website backup export and restore, including the existing website snapshot format.
 
 ## 7. Backup model
 

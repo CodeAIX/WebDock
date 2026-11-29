@@ -6,6 +6,9 @@ struct ManagerView: View {
     let environment: AppEnvironment
 
     @ObservedObject private var navigation: LibraryNavigation
+    @ObservedObject private var localLaunchStore: LocalLaunchStore
+    @State private var appDraft: LocalAppShortcut?
+    @State private var pendingAppDelete: LocalAppShortcut?
     @ObservedObject private var dataStore: WebDockDataStore
     @State private var selectedID: UUID?
     @State private var editorHasChanges = false
@@ -20,6 +23,7 @@ struct ManagerView: View {
         self.newShortcut = newShortcut
         _navigation = ObservedObject(wrappedValue: environment.libraryNavigation)
         _dataStore = ObservedObject(wrappedValue: environment.dataStore)
+        _localLaunchStore = ObservedObject(wrappedValue: environment.localLaunchStore)
     }
 
     private var shortcuts: [WebShortcut] {
@@ -29,6 +33,22 @@ struct ManagerView: View {
              || $0.normalizedURLString.localizedCaseInsensitiveContains(searchText)
              || ($0.targetAccountEmail?.localizedCaseInsensitiveContains(searchText) ?? false))
         }
+    }
+
+    private var localApps: [LocalAppShortcut] {
+        guard groupFilter == nil else { return [] }
+        return localLaunchStore.apps.filter {
+            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
+                || $0.appName.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var selectedLocalApp: LocalAppShortcut? {
+        localLaunchStore.apps.first { $0.id == selectedID }
+    }
+
+    private var libraryIDs: [UUID] {
+        dataStore.activeShortcuts.map(\.id) + localLaunchStore.apps.map(\.id)
     }
 
     private var selectedShortcut: WebShortcut? {
@@ -41,8 +61,7 @@ struct ManagerView: View {
             VStack(spacing: 10) {
                 HStack {
                     TextField(L10n.tr("Search library"), text: $searchText)
-                    Button { newShortcut.isPresented = true } label: { Image(systemName: "plus") }
-                        .help(L10n.tr("New Shortcut"))
+                    NewLaunchItemMenu(newWebsite: { newShortcut.isPresented = true }, newApp: { appDraft = LocalAppShortcut() })
                 }.padding(.horizontal, 12).padding(.top, 12)
                 Picker(L10n.tr("Group"), selection: $groupFilter) {
                     Text(L10n.tr("All Shortcuts")).tag(nil as UUID?)
@@ -61,6 +80,13 @@ struct ManagerView: View {
                         Button(L10n.tr("Move Down")) { reorder(shortcut, offset: 1) }
                     }
                 }
+                ForEach(localApps) { shortcut in
+                    HStack {
+                        LocalAppIcon(shortcut: shortcut, size: 24)
+                        Text(shortcut.name).lineLimit(1)
+                    }
+                    .tag(shortcut.id)
+                }
             }
             }
             .frame(width: 240)
@@ -77,11 +103,29 @@ struct ManagerView: View {
                     onDirtyChange: { editorHasChanges = $0 }
                 )
                 .id(shortcut.id)
+            } else if let shortcut = selectedLocalApp {
+                VStack(spacing: 14) {
+                    LocalAppIcon(shortcut: shortcut, size: 64)
+                    Text(shortcut.name).font(.title2)
+                    Text(shortcut.appPath).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+                    HStack {
+                        Button(L10n.tr("Open")) {
+                            Task {
+                                do { try await environment.localAppLauncher.launch(shortcut, presets: localLaunchStore.proxies) }
+                                catch { NSAlert(error: error).runModal() }
+                            }
+                        }
+                        Button(L10n.tr("Edit")) { appDraft = shortcut }
+                        Button(L10n.tr("Delete…"), role: .destructive) { pendingAppDelete = shortcut }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(20)
             } else {
                 WebDockEmptyStateView(
                     title: L10n.tr("Select a Shortcut"),
                     systemImage: "globe",
-                    message: L10n.tr("Choose a website launch rule to edit its browser and account settings.")
+                    message: L10n.tr("Choose a shortcut to view or edit its launch settings.")
                 )
             }
             }
@@ -91,10 +135,28 @@ struct ManagerView: View {
                 requestSelection(shortcut.id)
             }
         }
-        .onAppear {
-            if selectedID == nil {
-                selectedID = navigation.shortcutID ?? shortcuts.first?.id
+        .sheet(item: $appDraft) { draft in
+            LocalAppShortcutSheet(store: localLaunchStore, launcher: environment.localAppLauncher, draft: draft) { shortcut in
+                groupFilter = nil
+                searchText = ""
+                requestSelection(shortcut.id)
             }
+        }
+        .confirmationDialog(
+            L10n.tr("Delete “%@”?", pendingAppDelete?.name ?? L10n.tr("Shortcut")),
+            isPresented: Binding(get: { pendingAppDelete != nil }, set: { if !$0 { pendingAppDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(L10n.tr("Delete Shortcut"), role: .destructive) {
+                if let pendingAppDelete {
+                    do { try localLaunchStore.delete(pendingAppDelete) }
+                    catch { NSAlert(error: error).runModal() }
+                }
+                pendingAppDelete = nil
+            }
+        }
+        .onAppear {
+            if selectedID == nil { selectedID = navigation.shortcutID ?? libraryIDs.first }
         }
         .onChange(of: navigation.shortcutID) { id in
             searchText = ""; groupFilter = nil
@@ -106,7 +168,7 @@ struct ManagerView: View {
             }
             Button(L10n.tr("Keep Editing"), role: .cancel) { pendingSelection = nil }
         }
-        .onChange(of: dataStore.activeShortcuts.map(\.id)) { ids in
+        .onChange(of: libraryIDs) { ids in
             if let selectedID, ids.contains(selectedID) { return }
             selectedID = ids.first
         }

@@ -36,6 +36,18 @@ The URL, browser family and optional email are portable intent. Local applicatio
 Chromium launching uses transient URL/CrProfile routing files opened explicitly with that browser.
 These runtime files are never portable data.
 
+## Local App shortcuts
+
+Use the + menu in Launcher or Library to select a local .app. A shortcut can pass individual
+arguments, environment variables or a reusable proxy preset using environment variables or
+Chromium arguments. The selected application must support the corresponding proxy mechanism.
+Proxy presets hold an endpoint and bypass hosts and are applied when a fresh process starts.
+
+With launch settings, WebDock asks the user to quit an existing app before applying different
+settings. A matching instance opened by this WebDock session can be activated again. Independent
+instances are opt-in for apps that support them. WebDock assigns each independent shortcut for
+a supported Chromium browser a separate local user data directory.
+
 ## Global Launcher shortcut
 
 Default Control–Option–W (⌃⌥W), enabled in ordinary installations while WebDock is running.
@@ -66,6 +78,8 @@ most 16 MiB; it is copied atomically to local Appearance/CustomAppIcon.icns.
 
 Codable JSON under Application Support/WebDock, with atomic writes:
 Canonical.json, DeviceBindings.json, Icons/, Backups/, Cache/ and Appearance/.
+LocalLaunches.json stores local App shortcuts and proxy presets. AppData/ holds managed
+Chromium data directories. Website sync, export and restore operate on the website library.
 Appearance/language/global-hotkey preferences are stored locally in UserDefaults as applicable.
 
 Automatic full local snapshots run at most daily and retain the newest 20 automatic snapshots.

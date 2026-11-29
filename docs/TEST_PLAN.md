@@ -15,6 +15,9 @@
 - Hotkey persistence/disabled restart, recording cancellation, failed replacement rollback,
   stale callbacks, startup retry, corrupt preference fallback and native exclusive registration/release.
 - Deferred Dock/global activation state ordering and preservation across late resign notifications.
+- Local App library reload and corrupt-file preservation, literal launch arguments, environment and
+  Chromium proxy presets, missing and conflicting presets, portable snapshot exclusion, and
+  decisions for fresh, existing and independently managed processes.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
@@ -44,6 +47,11 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
 - Two Macs: same email resolves to different local profile directories; create/order/delete/icon sync.
 - Actual selected WebDAV server: read AND write, conditional conflict, offline recovery and TLS behavior.
 - VoiceOver labels and native keyboard focus.
+
+- In a diagnostic library, create a Local App from +, verify a test app's received argument and
+  environment values, repeat the same launch, change its settings while running, and retry
+  after it quits. For an independent Chromium launch, check the separate data directory and
+  confirm a target-origin request is observed by the configured proxy.
 
 Package checks, loopback HTTP, emulation and user-reported acceptance have distinct evidence
 boundaries. Do not infer native Intel or real two-device/provider results from an Apple Silicon build.
