@@ -350,3 +350,20 @@
 "Script completed and App opened." = "脚本已完成，App 已打开。";
 "This script has not run in this WebDock session." = "此脚本在本次 WebDock 会话中尚未运行。";
 "No output." = "无输出。";
+
+/* Launcher categories and local shortcut editor layout */
+"Application" = "应用";
+"Basic" = "基本";
+"Shortcut Settings" = "快捷方式设置";
+"Launch Behavior" = "启动方式";
+"Script Runtime" = "运行环境";
+"Working Directory" = "工作目录";
+"Websites" = "网页";
+"Local Apps" = "本地 App";
+"Scripts" = "脚本";
+"Search local apps" = "搜索本地 App";
+"Search scripts" = "搜索脚本";
+"Click + → Website to add a website." = "点击＋并选择「网站」添加网页。";
+"Click + → Local App to add an app." = "点击＋并选择「本地 App」添加应用。";
+"Click + → Script to add a script." = "点击＋并选择「脚本」添加脚本。";
+"Use a website’s shortcut menu to move it to this group." = "可从网页快捷方式的菜单将其移入此分组。";

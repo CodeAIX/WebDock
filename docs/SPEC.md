@@ -6,8 +6,10 @@ Native Swift/SwiftUI/AppKit macOS application, macOS 13.0+, Intel and Apple Sili
 One Dock entry opens a floating Launcher. Library provides persistent editing; Settings has
 General, Browsers & Accounts, Sync, Backup & Restore, Appearance and Privacy pages.
 
-Launcher supports website/group search, group filtering, website icons, browser/warning badges,
-keyboard navigation, contextual actions and drag ordering in unfiltered All Shortcuts.
+Launcher’s Library sidebar filters All Shortcuts, Websites, Local Apps, Scripts and individual
+website groups. Search applies within the selected view. Launcher supports website icons,
+browser/warning badges, keyboard navigation, contextual actions and website drag ordering in
+unfiltered All Shortcuts.
 Clicking the Dock entry toggles Launcher; activation is deferred until the app is active.
 
 ## Website rules
@@ -40,7 +42,9 @@ These runtime files are never portable data.
 
 Use the + menu in Launcher or Library to select a local .app. A shortcut can pass individual
 arguments, environment variables or a reusable proxy preset using environment variables or
-Chromium arguments. The selected application must support the corresponding proxy mechanism.
+Chromium arguments. Basic contains the application, name and proxy. Advanced contains launch
+behavior, arguments and environment variables. The selected application must support the
+corresponding proxy mechanism.
 Proxy presets hold an endpoint and bypass hosts and are applied when a fresh process starts.
 
 With launch settings, WebDock asks the user to quit an existing app before applying different
@@ -52,8 +56,9 @@ running process across WebDock restarts. Quitting the browser permits changed se
 ## Script shortcuts
 
 Use + → Script to select a local script. The default interpreter is /bin/zsh and the default working
-directory is the script’s folder. Advanced settings can change those paths, pass arguments and
-environment variables, and apply a proxy preset through environment variables.
+directory is the script’s folder. Basic contains the script, name, optional follow-up App and proxy
+preset. Advanced contains the interpreter, working directory, arguments and environment
+variables. Script proxy presets are applied through environment variables.
 
 A script can run alone or open a saved Local App shortcut upon successful exit (code 0). The App
 uses its own launch settings. Both actions start on a user click. Last Run shows the exit status and

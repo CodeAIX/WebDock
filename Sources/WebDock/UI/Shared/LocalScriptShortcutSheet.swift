@@ -23,69 +23,67 @@ struct LocalScriptShortcutSheet: View {
     private var isEditing: Bool { store.scripts.contains { $0.id == draft.id } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(isEditing ? L10n.tr("Edit Script") : L10n.tr("New Script"))
-                .font(.title2.weight(.semibold))
-            Form {
-                Section(L10n.tr("Script")) {
-                    TextField(L10n.tr("Name"), text: $draft.name)
-                    pathRow(draft.scriptPath, placeholder: L10n.tr("No script selected"), button: L10n.tr("Choose Script…")) {
-                        if let url = chooseFile(currentPath: draft.scriptPath) {
-                            draft.scriptPath = url.path
-                            if draft.name.isEmpty { draft.name = url.deletingPathExtension().lastPathComponent }
-                        }
-                    }
-                    Picker(L10n.tr("Open App After Success"), selection: $draft.appAfterSuccessID) {
-                        Text(L10n.tr("None")).tag(nil as UUID?)
-                        ForEach(store.apps) { app in Text(app.name).tag(Optional(app.id)) }
-                        if let id = draft.appAfterSuccessID, !store.apps.contains(where: { $0.id == id }) {
-                            Text(L10n.tr("Missing App shortcut")).tag(Optional(id))
-                        }
-                    }
-                    if draft.appAfterSuccessID != nil {
-                        Text(L10n.tr("The App uses the launch settings from its own shortcut."))
-                            .font(.caption).foregroundStyle(.secondary)
+        LocalLaunchEditor(
+            title: isEditing ? L10n.tr("Edit Script") : L10n.tr("New Script"),
+            isEditing: isEditing, canSave: !draft.scriptPath.isEmpty,
+            showAdvanced: $showAdvanced, save: save
+        ) {
+            Section {
+                LaunchFileRow(
+                    title: L10n.tr("Script"), path: draft.scriptPath,
+                    placeholder: L10n.tr("No script selected"), button: L10n.tr("Choose Script…")
+                ) {
+                    if let url = chooseFile(currentPath: draft.scriptPath) {
+                        draft.scriptPath = url.path
+                        if draft.name.isEmpty { draft.name = url.deletingPathExtension().lastPathComponent }
                     }
                 }
-                Section {
-                    DisclosureGroup(isExpanded: $showAdvanced) {
-                        HStack {
-                            TextField(L10n.tr("Interpreter Path"), text: $draft.interpreterPath)
-                            Button(L10n.tr("Choose Interpreter…")) {
-                                if let url = chooseFile(currentPath: draft.interpreterPath) { draft.interpreterPath = url.path }
-                            }
-                        }
-                        pathRow(draft.workingDirectory, placeholder: L10n.tr("Script’s folder"), button: L10n.tr("Choose Folder…")) {
-                            if let url = chooseFile(currentPath: draft.workingDirectory, directory: true) {
-                                draft.workingDirectory = url.path
-                            }
-                        }
-                        if !draft.workingDirectory.isEmpty {
-                            Button(L10n.tr("Use Script’s Folder")) { draft.workingDirectory = "" }
-                        }
-                        LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
-                        Button(L10n.tr("Manage Proxy Presets…")) { showProxies = true }
-                        LaunchArgumentFields(arguments: $draft.arguments)
-                        LaunchEnvironmentFields(entries: $draft.environment)
-                    } label: {
-                        Text(L10n.tr("Advanced"))
+                TextField(L10n.tr("Name"), text: $draft.name)
+                Picker(L10n.tr("Open App After Success"), selection: $draft.appAfterSuccessID) {
+                    Text(L10n.tr("None")).tag(nil as UUID?)
+                    ForEach(store.apps) { app in Text(app.name).tag(Optional(app.id)) }
+                    if let id = draft.appAfterSuccessID, !store.apps.contains(where: { $0.id == id }) {
+                        Text(L10n.tr("Missing App shortcut")).tag(Optional(id))
                     }
                 }
+                if draft.appAfterSuccessID != nil {
+                    Text(L10n.tr("The App uses the launch settings from its own shortcut."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
-            .formStyle(.grouped)
-            HStack {
-                Spacer()
-                Button(L10n.tr("Cancel"), role: .cancel) { dismiss() }
-                Button(isEditing ? L10n.tr("Save") : L10n.tr("Create"), action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(draft.scriptPath.isEmpty)
+            Section {
+                LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
+                LaunchProxyPresetsButton { showProxies = true }
             }
-        }
-        .padding(20)
-        .frame(width: 580, height: 530)
-        .onAppear {
-            showAdvanced = draft.interpreterPath != "/bin/zsh" || !draft.workingDirectory.isEmpty
-                || !draft.arguments.isEmpty || !draft.environment.isEmpty || draft.proxyPresetID != nil
+        } advanced: {
+            Section(L10n.tr("Script Runtime")) {
+                LabeledContent(L10n.tr("Interpreter Path")) {
+                    HStack {
+                        TextField(L10n.tr("Interpreter Path"), text: $draft.interpreterPath)
+                            .labelsHidden()
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityLabel(L10n.tr("Interpreter Path"))
+                        Button(L10n.tr("Choose Interpreter…")) {
+                            if let url = chooseFile(currentPath: draft.interpreterPath) { draft.interpreterPath = url.path }
+                        }
+                        .fixedSize()
+                    }
+                }
+                LaunchFileRow(
+                    title: L10n.tr("Working Directory"), path: draft.workingDirectory,
+                    placeholder: L10n.tr("Script’s folder"), button: L10n.tr("Choose Folder…")
+                ) {
+                    if let url = chooseFile(currentPath: draft.workingDirectory, directory: true) {
+                        draft.workingDirectory = url.path
+                    }
+                }
+                if !draft.workingDirectory.isEmpty {
+                    Button(L10n.tr("Use Script’s Folder")) { draft.workingDirectory = "" }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+            LaunchArgumentFields(arguments: $draft.arguments)
+            LaunchEnvironmentFields(entries: $draft.environment)
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
         .alert("WebDock", isPresented: Binding(
@@ -94,17 +92,6 @@ struct LocalScriptShortcutSheet: View {
             Button(L10n.tr("OK"), role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
-        }
-    }
-
-    private func pathRow(_ path: String, placeholder: String, button: String, choose: @escaping () -> Void) -> some View {
-        HStack {
-            Text(path.isEmpty ? placeholder : path)
-                .lineLimit(1).truncationMode(.middle)
-                .foregroundStyle(.secondary)
-                .help(path)
-            Spacer()
-            Button(button, action: choose)
         }
     }
 

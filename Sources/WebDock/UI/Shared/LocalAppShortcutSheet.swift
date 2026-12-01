@@ -43,57 +43,38 @@ struct LocalAppShortcutSheet: View {
     private var isEditing: Bool { store.apps.contains { $0.id == draft.id } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(isEditing ? L10n.tr("Edit Local App") : L10n.tr("New Local App"))
-                .font(.title2.weight(.semibold))
-            Form {
-                Section(L10n.tr("Local App")) {
-                    TextField(L10n.tr("Name"), text: $draft.name)
-                    HStack {
-                        Text(draft.appPath.isEmpty ? L10n.tr("No application selected") : draft.appPath)
-                            .lineLimit(1).truncationMode(.middle)
-                            .foregroundStyle(.secondary)
-                            .help(draft.appPath)
-                        Spacer()
-                        Button(L10n.tr("Choose App…"), action: chooseApp)
-                    }
-                }
-                Section(L10n.tr("Proxy Preset")) {
-                    LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
-                    if draft.proxyPresetID != nil {
-                        Picker(L10n.tr("Apply Proxy Using"), selection: $draft.proxyMethod) {
-                            ForEach(LaunchProxyMethod.allCases) { Text($0.label).tag($0) }
-                        }
-                        Text(L10n.tr("The target app must support the selected proxy method."))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    Button(L10n.tr("Manage Proxy Presets…")) { showProxies = true }
-                }
-                Section {
-                    DisclosureGroup(isExpanded: $showAdvanced) {
-                        LaunchArgumentFields(arguments: $draft.arguments)
-                        LaunchEnvironmentFields(entries: $draft.environment)
-                        Toggle(L10n.tr("Launch an independent instance"), isOn: $draft.independentInstance)
-                        Text(L10n.tr("Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder."))
-                            .font(.caption).foregroundStyle(.secondary)
-                    } label: {
-                        Text(L10n.tr("Advanced"))
-                    }
-                }
+        LocalLaunchEditor(
+            title: isEditing ? L10n.tr("Edit Local App") : L10n.tr("New Local App"),
+            isEditing: isEditing, canSave: !draft.appPath.isEmpty,
+            showAdvanced: $showAdvanced, save: save
+        ) {
+            Section {
+                LaunchFileRow(
+                    title: L10n.tr("Application"), path: draft.appPath,
+                    placeholder: L10n.tr("No application selected"),
+                    button: L10n.tr("Choose App…"), choose: chooseApp
+                )
+                TextField(L10n.tr("Name"), text: $draft.name)
             }
-            .formStyle(.grouped)
-            HStack {
-                Spacer()
-                Button(L10n.tr("Cancel"), role: .cancel) { dismiss() }
-                Button(isEditing ? L10n.tr("Save") : L10n.tr("Create"), action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(draft.appPath.isEmpty)
+            Section {
+                LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
+                if draft.proxyPresetID != nil {
+                    Picker(L10n.tr("Apply Proxy Using"), selection: $draft.proxyMethod) {
+                        ForEach(LaunchProxyMethod.allCases) { Text($0.label).tag($0) }
+                    }
+                    Text(L10n.tr("The target app must support the selected proxy method."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                LaunchProxyPresetsButton { showProxies = true }
             }
-        }
-        .padding(20)
-        .frame(width: 580, height: 530)
-        .onAppear {
-            showAdvanced = !draft.arguments.isEmpty || !draft.environment.isEmpty || draft.independentInstance
+        } advanced: {
+            Section(L10n.tr("Launch Behavior")) {
+                Toggle(L10n.tr("Launch an independent instance"), isOn: $draft.independentInstance)
+                Text(L10n.tr("Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            LaunchArgumentFields(arguments: $draft.arguments)
+            LaunchEnvironmentFields(entries: $draft.environment)
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
         .alert("WebDock", isPresented: Binding(
@@ -132,25 +113,96 @@ struct LocalAppShortcutSheet: View {
     }
 }
 
+struct LocalLaunchEditor<Basic: View, Advanced: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let isEditing: Bool
+    let canSave: Bool
+    @Binding var showAdvanced: Bool
+    let save: () -> Void
+    @ViewBuilder let basic: () -> Basic
+    @ViewBuilder let advanced: () -> Advanced
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.title2.weight(.semibold))
+            Picker(L10n.tr("Shortcut Settings"), selection: $showAdvanced) {
+                Text(L10n.tr("Basic")).tag(false)
+                Text(L10n.tr("Advanced")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Form {
+                if showAdvanced { advanced() }
+                else { basic() }
+            }
+            .formStyle(.grouped)
+            .id(showAdvanced)
+
+            HStack {
+                Spacer()
+                Button(L10n.tr("Cancel"), role: .cancel) { dismiss() }
+                Button(isEditing ? L10n.tr("Save") : L10n.tr("Create"), action: save)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canSave)
+            }
+        }
+        .padding(20)
+        .frame(width: 580, height: 530)
+    }
+}
+
+struct LaunchFileRow: View {
+    let title: String
+    let path: String
+    let placeholder: String
+    let button: String
+    let choose: () -> Void
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                Text(path.isEmpty ? placeholder : path)
+                    .lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.secondary)
+                    .help(path)
+                Button(button, action: choose)
+                    .fixedSize()
+            }
+        }
+    }
+}
+
 struct LaunchArgumentFields: View {
     @Binding var arguments: [String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.tr("Launch Arguments")).font(.subheadline.weight(.semibold))
-            ForEach(arguments.indices, id: \.self) { index in
-                HStack {
-                    TextField(L10n.tr("Argument %ld", index + 1), text: $arguments[index])
-                    Button {
-                        arguments.remove(at: index)
-                    } label: {
-                        Image(systemName: "minus.circle")
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(L10n.tr("Remove argument %ld", index + 1))
+        Section {
+            HStack {
+                Text(L10n.tr("Launch Arguments")).fontWeight(.semibold)
+                Spacer()
+                Button { arguments.append("") } label: {
+                    Label(L10n.tr("Add Argument"), systemImage: "plus")
                 }
             }
-            Button(L10n.tr("Add Argument")) { arguments.append("") }
+            ForEach(arguments.indices, id: \.self) { index in
+                LabeledContent(L10n.tr("Argument %ld", index + 1)) {
+                    HStack(spacing: 8) {
+                        TextField(L10n.tr("Argument %ld", index + 1), text: $arguments[index])
+                            .labelsHidden()
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityLabel(L10n.tr("Argument %ld", index + 1))
+                        Button {
+                            arguments.remove(at: index)
+                        } label: {
+                            Image(systemName: "minus.circle")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(L10n.tr("Remove argument %ld", index + 1))
+                    }
+                }
+            }
         }
     }
 }
@@ -159,12 +211,21 @@ struct LaunchEnvironmentFields: View {
     @Binding var entries: [LaunchEnvironmentValue]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.tr("Environment Variables")).font(.subheadline.weight(.semibold))
+        Section {
+            HStack {
+                Text(L10n.tr("Environment Variables")).fontWeight(.semibold)
+                Spacer()
+                Button { entries.append(LaunchEnvironmentValue()) } label: {
+                    Label(L10n.tr("Add Variable"), systemImage: "plus")
+                }
+            }
             ForEach($entries) { $entry in
-                HStack {
+                HStack(spacing: 8) {
                     TextField(L10n.tr("Variable Name"), text: $entry.name)
+                        .accessibilityLabel(L10n.tr("Variable Name"))
+                        .frame(maxWidth: 160)
                     TextField(L10n.tr("Value"), text: $entry.value)
+                        .accessibilityLabel(L10n.tr("Value"))
                     Button {
                         entries.removeAll { $0.id == entry.id }
                     } label: {
@@ -173,11 +234,22 @@ struct LaunchEnvironmentFields: View {
                     .buttonStyle(.borderless)
                     .accessibilityLabel(L10n.tr("Remove variable"))
                 }
+                .textFieldStyle(.roundedBorder)
             }
-            Button(L10n.tr("Add Variable")) { entries.append(LaunchEnvironmentValue()) }
-            Text(L10n.tr("Values are stored on this Mac. Enter values that do not contain credentials."))
-                .font(.caption).foregroundStyle(.secondary)
+            if !entries.isEmpty {
+                Text(L10n.tr("Values are stored on this Mac. Enter values that do not contain credentials."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
+    }
+}
+
+struct LaunchProxyPresetsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(L10n.tr("Manage Proxy Presets…"), action: action)
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

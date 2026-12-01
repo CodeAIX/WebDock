@@ -69,7 +69,7 @@ struct ShortcutTileView: View {
     }
 }
 
-private enum LauncherItem: Identifiable {
+enum LauncherItem: Identifiable {
     case website(WebShortcut)
     case app(LocalAppShortcut)
     case script(LocalScriptShortcut)
@@ -87,6 +87,31 @@ private enum LauncherItem: Identifiable {
         case .website(let shortcut): shortcut.displayName
         case .app(let shortcut): shortcut.name
         case .script(let shortcut): shortcut.name
+        }
+    }
+}
+
+enum LauncherScope: Hashable {
+    case all, websites, apps, scripts, group(UUID)
+
+    var icon: String {
+        switch self {
+        case .all: "square.grid.2x2"
+        case .websites: "globe"
+        case .apps: "app"
+        case .scripts: "terminal"
+        case .group: "folder"
+        }
+    }
+
+    func includes(_ item: LauncherItem) -> Bool {
+        switch (self, item) {
+        case (.all, _), (.websites, .website), (.apps, .app), (.scripts, .script):
+            return true
+        case (.group(let id), .website(let shortcut)):
+            return shortcut.groupID == id
+        default:
+            return false
         }
     }
 }
@@ -171,7 +196,7 @@ struct LauncherView: View {
     @ObservedObject private var dataStore: WebDockDataStore
     @AppStorage("WebDock.browserAccessOnboardingShown") private var onboardingShown = false
     @AppStorage("WebDock.launcherSidebarVisible") private var sidebarVisible = true
-    @State private var selectedGroupID: UUID?
+    @State private var scope = LauncherScope.all
     @AppStorage("WebDock.gridDensity") private var densityRaw = GridDensity.standard.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focusedShortcutID: UUID?
@@ -198,37 +223,51 @@ struct LauncherView: View {
         _scriptLauncher = ObservedObject(wrappedValue: environment.localScriptLauncher)
     }
 
-    private var shortcuts: [WebShortcut] {
-        dataStore.activeShortcuts
-    }
-
-    private var filtered: [WebShortcut] {
-        let scoped = shortcuts.filter { selectedGroupID == nil || $0.groupID == selectedGroupID }
-        guard !searchText.isEmpty else { return scoped }
-        return scoped.filter { shortcut in
-            shortcut.displayName.localizedCaseInsensitiveContains(searchText)
-            || shortcut.normalizedURLString.localizedCaseInsensitiveContains(searchText)
-            || (shortcut.targetAccountEmail?.localizedCaseInsensitiveContains(searchText) ?? false)
-            || (shortcut.preferredBrowserFamily?.displayName.localizedCaseInsensitiveContains(searchText) ?? false)
-            || dataStore.activeGroups.contains { $0.id == shortcut.groupID && $0.name.localizedCaseInsensitiveContains(searchText) }
-        }
-    }
-
     private var items: [LauncherItem] {
-        let websites = filtered.map(LauncherItem.website)
-        guard selectedGroupID == nil else { return websites }
-        let apps = localLaunchStore.apps.filter {
-            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
-                || $0.appName.localizedCaseInsensitiveContains(searchText)
+        let websites = dataStore.activeShortcuts.map(LauncherItem.website)
+        let apps = localLaunchStore.apps.map(LauncherItem.app)
+        let scripts = localLaunchStore.scripts.map(LauncherItem.script)
+        let scoped = (websites + apps + scripts).filter(scope.includes)
+        guard !searchText.isEmpty else { return scoped }
+        return scoped.filter { item in
+            if item.name.localizedCaseInsensitiveContains(searchText) { return true }
+            switch item {
+            case .website(let shortcut):
+                return shortcut.normalizedURLString.localizedCaseInsensitiveContains(searchText)
+                    || (shortcut.targetAccountEmail?.localizedCaseInsensitiveContains(searchText) ?? false)
+                    || (shortcut.preferredBrowserFamily?.displayName.localizedCaseInsensitiveContains(searchText) ?? false)
+                    || dataStore.activeGroups.contains {
+                        $0.id == shortcut.groupID && $0.name.localizedCaseInsensitiveContains(searchText)
+                    }
+            case .app(let shortcut):
+                return shortcut.appName.localizedCaseInsensitiveContains(searchText)
+            case .script(let shortcut):
+                return shortcut.fileName.localizedCaseInsensitiveContains(searchText)
+            }
         }
-        let scripts = localLaunchStore.scripts.filter {
-            searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText)
-                || $0.fileName.localizedCaseInsensitiveContains(searchText)
-        }
-        return websites + apps.map(LauncherItem.app) + scripts.map(LauncherItem.script)
     }
 
-    private var canReorder: Bool { searchText.isEmpty && selectedGroupID == nil }
+    private var canReorder: Bool { searchText.isEmpty && scope == .all }
+
+    private var searchPlaceholder: String {
+        switch scope {
+        case .websites: L10n.tr("Search websites")
+        case .apps: L10n.tr("Search local apps")
+        case .scripts: L10n.tr("Search scripts")
+        default: L10n.tr("Search shortcuts")
+        }
+    }
+
+    private var emptyMessage: String {
+        if !searchText.isEmpty { return L10n.tr("No shortcuts match your search.") }
+        switch scope {
+        case .all: return L10n.tr("Click + to create a shortcut.")
+        case .websites: return L10n.tr("Click + → Website to add a website.")
+        case .apps: return L10n.tr("Click + → Local App to add an app.")
+        case .scripts: return L10n.tr("Click + → Script to add a script.")
+        case .group: return L10n.tr("Use a website’s shortcut menu to move it to this group.")
+        }
+    }
 
     private var topBar: some View {
         HStack(spacing: 12) {
@@ -239,7 +278,7 @@ struct LauncherView: View {
             .accessibilityLabel(L10n.tr("Toggle sidebar"))
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(L10n.tr("Search shortcuts"), text: $searchText)
+                TextField(searchPlaceholder, text: $searchText)
                     .textFieldStyle(.plain)
                     .focused($searchFocused)
                     .accessibilityIdentifier("launcher.search")
@@ -291,11 +330,14 @@ struct LauncherView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.tr("Library")).font(.caption).foregroundStyle(.secondary).padding(8)
-                sidebarRow(L10n.tr("All Shortcuts"), icon: "square.grid.2x2", groupID: nil)
+                sidebarRow(L10n.tr("All Shortcuts"), for: .all)
+                sidebarRow(L10n.tr("Websites"), for: .websites)
+                sidebarRow(L10n.tr("Local Apps"), for: .apps)
+                sidebarRow(L10n.tr("Scripts"), for: .scripts)
                 if !dataStore.activeGroups.isEmpty {
                     Text(L10n.tr("Groups")).font(.caption).foregroundStyle(.secondary).padding(8)
                     ForEach(dataStore.activeGroups) { group in
-                        sidebarRow(group.name, icon: "folder", groupID: group.id)
+                        sidebarRow(group.name, for: .group(group.id))
                     }
                 }
             }
@@ -306,17 +348,18 @@ struct LauncherView: View {
         .background(Color.primary.opacity(0.025))
     }
 
-    private func sidebarRow(_ title: String, icon: String, groupID: UUID?) -> some View {
-        Button { selectedGroupID = groupID } label: {
-            Label(title, systemImage: icon)
+    private func sidebarRow(_ title: String, for destination: LauncherScope) -> some View {
+        Button { scope = destination } label: {
+            Label(title, systemImage: destination.icon)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
-                .background(selectedGroupID == groupID ? Color.accentColor.opacity(0.16) : .clear,
+                .contentShape(Rectangle())
+                .background(scope == destination ? Color.accentColor.opacity(0.16) : .clear,
                             in: RoundedRectangle(cornerRadius: 7))
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selectedGroupID == groupID ? .isSelected : [])
+        .accessibilityAddTraits(scope == destination ? .isSelected : [])
     }
 
     var body: some View {
@@ -343,9 +386,12 @@ struct LauncherView: View {
             return true
         })
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onChange(of: scope) { _ in
+            focusedShortcutID = nil
+        }
         .onChange(of: dataStore.activeGroups) { groups in
-            if let selectedGroupID, !groups.contains(where: { $0.id == selectedGroupID }) {
-                self.selectedGroupID = nil
+            if case .group(let id) = scope, !groups.contains(where: { $0.id == id }) {
+                scope = .all
             }
         }
         .sheet(isPresented: $newShortcut.isPresented) {
@@ -414,10 +460,8 @@ struct LauncherView: View {
         if items.isEmpty {
             WebDockEmptyStateView(
                 title: L10n.tr("No Shortcuts"),
-                systemImage: "globe",
-                message: searchText.isEmpty && selectedGroupID == nil
-                    ? L10n.tr("Click + to create a shortcut.")
-                    : L10n.tr("No shortcuts match your search.")
+                systemImage: scope.icon,
+                message: emptyMessage
             )
         } else {
             GeometryReader { geometry in

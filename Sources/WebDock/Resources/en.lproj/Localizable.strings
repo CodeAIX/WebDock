@@ -350,3 +350,20 @@
 "Script completed and App opened." = "Script completed and App opened.";
 "This script has not run in this WebDock session." = "This script has not run in this WebDock session.";
 "No output." = "No output.";
+
+/* Launcher categories and local shortcut editor layout */
+"Application" = "Application";
+"Basic" = "Basic";
+"Shortcut Settings" = "Shortcut Settings";
+"Launch Behavior" = "Launch Behavior";
+"Script Runtime" = "Script Runtime";
+"Working Directory" = "Working Directory";
+"Websites" = "Websites";
+"Local Apps" = "Local Apps";
+"Scripts" = "Scripts";
+"Search local apps" = "Search local apps";
+"Search scripts" = "Search scripts";
+"Click + → Website to add a website." = "Click + → Website to add a website.";
+"Click + → Local App to add an app." = "Click + → Local App to add an app.";
+"Click + → Script to add a script." = "Click + → Script to add a script.";
+"Use a website’s shortcut menu to move it to this group." = "Use a website’s shortcut menu to move it to this group.";
