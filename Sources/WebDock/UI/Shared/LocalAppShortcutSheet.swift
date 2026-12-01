@@ -266,6 +266,10 @@ struct LaunchEnvironmentFields: View {
     @Binding var requiredValues: Set<UUID>
     let presets: [LaunchPresetGroup]
 
+    private let nameWidth: CGFloat = 160
+    private let actionWidth: CGFloat = 16
+    private let columnSpacing: CGFloat = 8
+
     var body: some View {
         Section {
             HStack {
@@ -282,25 +286,44 @@ struct LaunchEnvironmentFields: View {
                     Label(L10n.tr("Add Variable"), systemImage: "plus")
                 }
             }
+            if !entries.isEmpty {
+                HStack(spacing: columnSpacing) {
+                    Text(L10n.tr("Variable Name"))
+                        .frame(width: nameWidth, alignment: .leading)
+                    Text(L10n.tr("Value"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.trailing, 2 * (actionWidth + columnSpacing))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            }
             ForEach(entries) { entry in
                 let needsValue = requiredValues.contains(entry.id) && entry.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                HStack(spacing: 8) {
-                    TextField(L10n.tr("Variable Name"), text: $entries.launchField(entry, \.name))
+                HStack(spacing: columnSpacing) {
+                    TextField("", text: $entries.launchField(entry, \.name), prompt: Text(L10n.tr("Variable Name")))
                         .accessibilityLabel(L10n.tr("Variable Name"))
-                        .frame(maxWidth: 160)
-                    TextField(L10n.tr("Value"), text: $entries.launchField(entry, \.value),
-                              prompt: needsValue ? Text(L10n.tr("Enter a value")) : nil)
+                        .frame(width: nameWidth)
+                    TextField("", text: $entries.launchField(entry, \.value),
+                              prompt: Text(needsValue ? L10n.tr("Enter a value") : L10n.tr("Value")))
                         .accessibilityLabel(L10n.tr("Value"))
-                    if needsValue { MissingPresetValueIndicator() }
+                        .frame(maxWidth: .infinity)
+                    ZStack {
+                        if needsValue { MissingPresetValueIndicator() }
+                    }
+                    .frame(width: actionWidth)
                     Button {
                         entries.removeAll { $0.id == entry.id }
                         requiredValues.remove(entry.id)
                     } label: {
                         Image(systemName: "minus.circle")
+                            .frame(width: actionWidth)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(L10n.tr("Remove variable"))
                 }
+                .labelsHidden()
+                .multilineTextAlignment(.leading)
                 .textFieldStyle(.roundedBorder)
             }
             if !entries.isEmpty {

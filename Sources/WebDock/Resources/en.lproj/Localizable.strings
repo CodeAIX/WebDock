@@ -8,6 +8,7 @@
 "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac." = "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac.";
 "About WebDock" = "About WebDock";
 "Account" = "Account";
+"Accounts" = "Accounts";
 "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac." = "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac.";
 "Account %@ was not found in %@ on this Mac. Using the browser default profile." = "Account %@ was not found in %@ on this Mac. Using the browser default profile.";
 "Account Email" = "Account Email";
@@ -23,7 +24,7 @@
 "Automatic from synced rule" = "Automatic from synced rule";
 "Automatic website icons request public icon metadata from each website using a separate session without browser cookies or credentials. Custom website icons and account emails are included in portable backups and your selected sync destination." = "Automatic website icons request public icon metadata from each website using a separate session without browser cookies or credentials. Custom website icons and account emails are included in portable backups and your selected sync destination.";
 "Back Up Now" = "Back Up Now";
-"Backup & Restore" = "Backup & Restore";
+"Backup" = "Backup";
 "Backup created: %@" = "Backup created: %@";
 "Backup merged into the current library." = "Backup merged into the current library.";
 "Backup restored and current library replaced." = "Backup restored and current library replaced.";
@@ -33,7 +34,7 @@
 "Browser Default" = "Browser Default";
 "Browser Default / Last Used" = "Browser Default / Last Used";
 "Browser Override" = "Browser Override";
-"Browsers & Accounts" = "Browsers & Accounts";
+"Browser Access" = "Browser Access";
 "Cancel" = "Cancel";
 "Cannot connect to the server. Check the address and connection." = "Cannot connect to the server. Check the address and connection.";
 "Change Icon…" = "Change Icon…";

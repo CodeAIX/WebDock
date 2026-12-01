@@ -23,7 +23,7 @@ WebDock 是原生 macOS 网站启动器。在 Launcher 中搜索、分组和打�
 
 安装包使用 ad-hoc 签名，尚未进行 Developer ID 签名及 Apple 公证。首次打开若被系统拦截，请确认下载来源后参考 [Apple 的应用打开说明](https://support.apple.com/en-us/102445)。
 
-更新时先退出 WebDock，再替换 Applications 中的应用。资料库存放在用户的 Application Support 目录；更新前可在「设置 → 备份与恢复」中创建备份。
+更新时先退出 WebDock，再替换 Applications 中的应用。资料库存放在用户的 Application Support 目录；更新前可在「设置 → 备份」中创建备份。
 
 ## 开始使用
 
@@ -65,7 +65,7 @@ Chrome、Chromium、Edge、Brave、Vivaldi 支持按本机已登录账号的邮�
 - 找不到浏览器时，使用系统默认浏览器并显示警告。
 - 账号匹配不唯一时，可以在资料库的「本机」区域指定本机覆盖，不影响其他 Mac。
 
-macOS 可能要求授权读取浏览器配置元数据。在「设置 → 浏览器与账号」中使用「授权 / 重新扫描」，并按系统提示处理「文件与文件夹」权限。WebDock 无法替你开启系统授权。
+macOS 可能要求授权读取浏览器配置元数据。在「设置 → 账号」中使用「授权 / 重新扫描」，并按系统提示处理「文件与文件夹」权限。WebDock 无法替你开启系统授权。
 
 ## 备份与恢复
 

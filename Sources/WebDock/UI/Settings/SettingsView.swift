@@ -113,7 +113,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
         case .browsers:
-            Section(L10n.tr("Browsers & Accounts")) {
+            Section(L10n.tr("Browser Access")) {
                 if profileBrowsers.isEmpty {
                     Text(L10n.tr("No supported Chromium-family browsers are currently installed."))
                         .foregroundStyle(.secondary)
@@ -213,7 +213,7 @@ struct SettingsView: View {
                 }
             }
         case .backup:
-            Section(L10n.tr("Backup & Restore")) {
+            Section {
                 VStack(alignment: .leading, spacing: 12) {
                     Button(L10n.tr("Back Up Now")) {
                         createManualBackup()
@@ -335,8 +335,8 @@ struct SettingsView: View {
 }
 
 private enum SettingsPage: String, CaseIterable, Identifiable {
-    case general = "General", browsers = "Browsers & Accounts", sync = "Sync"
-    case backup = "Backup & Restore", appearance = "Appearance", privacy = "Privacy"
+    case general = "General", browsers = "Accounts", sync = "Sync"
+    case backup = "Backup", appearance = "Appearance", privacy = "Privacy"
     var id: String { rawValue }
     var symbol: String {
         switch self {

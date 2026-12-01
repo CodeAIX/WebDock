@@ -23,7 +23,7 @@ Download from [GitHub Releases](https://github.com/CodeAIX/WebDock/releases/late
 
 Packages are ad-hoc signed and are not Developer ID signed or Apple notarized. If macOS blocks the first launch, verify the download source and follow [Apple’s guidance for opening apps](https://support.apple.com/en-us/102445).
 
-To update, quit WebDock and replace the application in Applications. Your library is stored in your user Application Support folder. You can create a backup in Settings → Backup & Restore before updating.
+To update, quit WebDock and replace the application in Applications. Your library is stored in your user Application Support folder. You can create a backup in Settings → Backup before updating.
 
 ## Get started
 
@@ -65,7 +65,7 @@ Chrome, Chromium, Edge, Brave and Vivaldi support matching locally signed-in acc
 - A missing browser falls back to the system default browser with a warning.
 - If account matching is ambiguous, choose a local override in Library’s This Mac area. It does not affect other Macs.
 
-macOS may require permission to read browser profile metadata. Use Authorize / Rescan in Settings → Browsers & Accounts, then follow the system’s Files & Folders permission prompts. WebDock cannot enable system permissions on your behalf.
+macOS may require permission to read browser profile metadata. Use Authorize / Rescan in Settings → Accounts, then follow the system’s Files & Folders permission prompts. WebDock cannot enable system permissions on your behalf.
 
 ## Backup and restore
 

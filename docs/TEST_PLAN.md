@@ -45,7 +45,8 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
 - In both local editors, switch Basic → Advanced → Basic with unsaved input, add/remove arguments
   and environment variables, and check aligned controls and fixed footer in light and dark mode.
 - In both editors, remove a row with an active text field, including the final row, and check
-  remaining values. In Launcher, check same-name captions, hover details and icon surfaces at each density.
+  remaining values. Insert a mix of environment presets with and without values and verify that names,
+  values, warnings and remove buttons stay aligned. In Launcher, check same-name captions and icons at each density.
 - Unsaved draft preservation and repeated-command protection in Launcher, Library and Settings.
 - Entire Settings sidebar row, including blank padding, responds to mouse clicks.
 - Global shortcut from another foreground app; custom recording, conflict, cancellation, reset,

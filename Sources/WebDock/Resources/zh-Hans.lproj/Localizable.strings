@@ -8,6 +8,7 @@
 "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac." = "操作前会先创建安全备份。“替换”会更换当前资料库；“合并”会保留两边内容并采用最新修改。浏览器账号将在此 Mac 上重新匹配。";
 "About WebDock" = "关于 WebDock";
 "Account" = "账号";
+"Accounts" = "账号";
 "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac." = "账号 %@ 对应多个本地配置。为此 Mac 指定配置前，将使用浏览器默认配置。";
 "Account %@ was not found in %@ on this Mac. Using the browser default profile." = "此 Mac 的 %2$@ 中未找到账号 %1$@，将使用浏览器默认配置。";
 "Account Email" = "账号邮箱";
@@ -23,7 +24,7 @@
 "Automatic from synced rule" = "自动遵循同步规则";
 "Automatic website icons request public icon metadata from each website using a separate session without browser cookies or credentials. Custom website icons and account emails are included in portable backups and your selected sync destination." = "自动图标功能使用独立会话请求网站公开的图标信息，不携带浏览器 Cookie 或凭据。网站自定义图标和账号邮箱会包含在便携备份及你选择的同步位置中。";
 "Back Up Now" = "立即备份";
-"Backup & Restore" = "备份与恢复";
+"Backup" = "备份";
 "Backup created: %@" = "备份已创建：%@";
 "Backup merged into the current library." = "备份已合并到当前资料库。";
 "Backup restored and current library replaced." = "备份已恢复，当前资料库已替换。";
@@ -33,7 +34,7 @@
 "Browser Default" = "浏览器默认配置";
 "Browser Default / Last Used" = "浏览器默认 / 上次使用";
 "Browser Override" = "本机浏览器";
-"Browsers & Accounts" = "浏览器与账号";
+"Browser Access" = "浏览器访问";
 "Cancel" = "取消";
 "Cannot connect to the server. Check the address and connection." = "无法连接服务器，请检查地址和网络连接。";
 "Change Icon…" = "更换图标…";

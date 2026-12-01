@@ -4,7 +4,7 @@
 
 Native Swift/SwiftUI/AppKit macOS application, macOS 13.0+, Intel and Apple Silicon.
 One Dock entry opens a floating Launcher. Library provides persistent editing; Settings has
-General, Browsers & Accounts, Sync, Backup & Restore, Appearance and Privacy pages.
+General, Accounts, Sync, Backup, Appearance and Privacy pages.
 
 Launcher’s Library sidebar filters All, Websites, Applications, Scripts and individual website
 groups. Search applies within the selected view. Websites, applications and scripts use the same
