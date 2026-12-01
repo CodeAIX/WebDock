@@ -65,6 +65,16 @@ A script can run alone or open a saved application shortcut upon successful exit
 uses its own launch settings. Both actions start on a user click. Last Run shows the exit status and
 the latest 32 KiB of combined script output during the WebDock session.
 
+## Common launch presets
+
+In an application or script editor, open Advanced and choose Common Presets next to Launch
+Arguments or Environment Variables. Search by flag, environment key, value, summary, or group.
+Known browser and editor families appear first in the application argument list. Script options
+are conventions for that script to interpret. A preset inserts editable values as ordinary
+arguments or environment variables. Fill any requested value before saving. Choosing a concrete
+value for an existing environment variable updates that row. WebDock-generated Chromium data
+directory and proxy settings hide conflicting choices.
+
 ## Global Launcher shortcut
 
 Default Control–Option–W (⌃⌥W), enabled in ordinary installations while WebDock is running.

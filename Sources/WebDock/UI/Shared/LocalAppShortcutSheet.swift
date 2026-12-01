@@ -29,6 +29,7 @@ struct LocalAppShortcutSheet: View {
     let onSaved: (LocalAppShortcut) -> Void
     @State private var draft: LocalAppShortcut
     @State private var arguments: [LaunchArgumentDraft]
+    @State private var requiredEnvironmentValues: Set<UUID> = []
     @State private var showAdvanced = false
     @State private var showProxies = false
     @State private var errorMessage: String?
@@ -48,6 +49,9 @@ struct LocalAppShortcutSheet: View {
         LocalLaunchEditor(
             title: isEditing ? L10n.tr("Edit Application") : L10n.tr("New Application"),
             isEditing: isEditing, canSave: !draft.appPath.isEmpty,
+            hasIncompletePresets: arguments.contains(where: \.needsValue) || draft.environment.contains {
+                requiredEnvironmentValues.contains($0.id) && $0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            },
             showAdvanced: $showAdvanced, save: save
         ) {
             Section {
@@ -75,8 +79,14 @@ struct LocalAppShortcutSheet: View {
                 Text(L10n.tr("Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder."))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            LaunchArgumentFields(arguments: $arguments)
-            LaunchEnvironmentFields(entries: $draft.environment)
+            LaunchArgumentFields(
+                arguments: $arguments, presets: LaunchPresetCatalog.applicationArguments(for: draft),
+                presetNote: L10n.tr("Use options supported by your application. Complete any value marked with an ellipsis.")
+            )
+            LaunchEnvironmentFields(
+                entries: $draft.environment, requiredValues: $requiredEnvironmentValues,
+                presets: LaunchPresetCatalog.environmentPresets(for: draft.proxyMethod == .environment ? draft.proxyPresetID : nil, in: store.proxies)
+            )
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
         .alert("WebDock", isPresented: Binding(
@@ -121,6 +131,7 @@ struct LocalLaunchEditor<Basic: View, Advanced: View>: View {
     let title: String
     let isEditing: Bool
     let canSave: Bool
+    let hasIncompletePresets: Bool
     @Binding var showAdvanced: Bool
     let save: () -> Void
     @ViewBuilder let basic: () -> Basic
@@ -144,11 +155,15 @@ struct LocalLaunchEditor<Basic: View, Advanced: View>: View {
             .id(showAdvanced)
 
             HStack {
+                if hasIncompletePresets {
+                    Text(L10n.tr("Complete the preset values before saving."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button(L10n.tr("Cancel"), role: .cancel) { dismiss() }
                 Button(isEditing ? L10n.tr("Save") : L10n.tr("Create"), action: save)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
+                    .disabled(!canSave || hasIncompletePresets)
             }
         }
         .padding(20)
@@ -180,6 +195,13 @@ struct LaunchFileRow: View {
 struct LaunchArgumentDraft: Identifiable {
     let id = UUID()
     var value = ""
+    var requiredValuePrefix: String?
+
+    var needsValue: Bool {
+        guard let requiredValuePrefix else { return false }
+        let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty || text == requiredValuePrefix
+    }
 }
 
 extension Binding {
@@ -201,12 +223,17 @@ extension Binding {
 
 struct LaunchArgumentFields: View {
     @Binding var arguments: [LaunchArgumentDraft]
+    let presets: [LaunchPresetGroup]
+    let presetNote: String
 
     var body: some View {
         Section {
             HStack {
                 Text(L10n.tr("Launch Arguments")).fontWeight(.semibold)
                 Spacer()
+                LaunchPresetPicker(groups: presets, note: presetNote) { preset in
+                    arguments.append(contentsOf: preset.argumentDrafts)
+                }
                 Button { arguments.append(LaunchArgumentDraft()) } label: {
                     Label(L10n.tr("Add Argument"), systemImage: "plus")
                 }
@@ -214,10 +241,12 @@ struct LaunchArgumentFields: View {
             ForEach(Array(arguments.enumerated()), id: \.element.id) { index, row in
                 LabeledContent(L10n.tr("Argument %ld", index + 1)) {
                     HStack(spacing: 8) {
-                        TextField(L10n.tr("Argument %ld", index + 1), text: $arguments.launchField(row, \.value))
+                        TextField(L10n.tr("Argument %ld", index + 1), text: $arguments.launchField(row, \.value),
+                                  prompt: row.needsValue ? Text(L10n.tr("Enter a value")) : nil)
                             .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .accessibilityLabel(L10n.tr("Argument %ld", index + 1))
+                        if row.needsValue { MissingPresetValueIndicator() }
                         Button {
                             arguments.removeAll { $0.id == row.id }
                         } label: {
@@ -234,25 +263,38 @@ struct LaunchArgumentFields: View {
 
 struct LaunchEnvironmentFields: View {
     @Binding var entries: [LaunchEnvironmentValue]
+    @Binding var requiredValues: Set<UUID>
+    let presets: [LaunchPresetGroup]
 
     var body: some View {
         Section {
             HStack {
                 Text(L10n.tr("Environment Variables")).fontWeight(.semibold)
                 Spacer()
+                LaunchPresetPicker(groups: presets, note: L10n.tr("Selecting a value updates an existing variable with the same name. Complete any value marked with an ellipsis.")) { preset in
+                    var updated = entries
+                    var required = requiredValues
+                    preset.applyEnvironment(to: &updated, required: &required)
+                    entries = updated
+                    requiredValues = required
+                }
                 Button { entries.append(LaunchEnvironmentValue()) } label: {
                     Label(L10n.tr("Add Variable"), systemImage: "plus")
                 }
             }
             ForEach(entries) { entry in
+                let needsValue = requiredValues.contains(entry.id) && entry.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 HStack(spacing: 8) {
                     TextField(L10n.tr("Variable Name"), text: $entries.launchField(entry, \.name))
                         .accessibilityLabel(L10n.tr("Variable Name"))
                         .frame(maxWidth: 160)
-                    TextField(L10n.tr("Value"), text: $entries.launchField(entry, \.value))
+                    TextField(L10n.tr("Value"), text: $entries.launchField(entry, \.value),
+                              prompt: needsValue ? Text(L10n.tr("Enter a value")) : nil)
                         .accessibilityLabel(L10n.tr("Value"))
+                    if needsValue { MissingPresetValueIndicator() }
                     Button {
                         entries.removeAll { $0.id == entry.id }
+                        requiredValues.remove(entry.id)
                     } label: {
                         Image(systemName: "minus.circle")
                     }
@@ -266,6 +308,15 @@ struct LaunchEnvironmentFields: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+private struct MissingPresetValueIndicator: View {
+    var body: some View {
+        Image(systemName: "exclamationmark.circle")
+            .foregroundStyle(.orange)
+            .help(L10n.tr("Enter the preset value to save."))
+            .accessibilityLabel(L10n.tr("Enter the preset value to save."))
     }
 }
 

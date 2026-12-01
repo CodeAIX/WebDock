@@ -183,15 +183,15 @@ final class LocalAppLauncher {
         }
     }
 
-    private static let chromiumBrowsers: Set<String> = [
+    static let chromiumBrowsers: Set<String> = [
         "com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.dev", "com.google.Chrome.canary",
         "org.chromium.Chromium", "com.microsoft.edgemac", "com.brave.Browser", "com.vivaldi.Vivaldi"
     ]
-    private static let chromiumProxyFlags: Set<String> = [
+    static let chromiumProxyFlags: Set<String> = [
         "proxy-server", "proxy-bypass-list", "proxy-pac-url", "no-proxy-server", "proxy-auto-detect"
     ]
 
-    private static func flagName(_ argument: String) -> String {
+    static func flagName(_ argument: String) -> String {
         argument.prefix { $0 != "=" }.drop(while: { $0 == "-" }).lowercased()
     }
 }

@@ -9,6 +9,7 @@ struct LocalScriptShortcutSheet: View {
     private let onSaved: (LocalScriptShortcut) -> Void
     @State private var draft: LocalScriptShortcut
     @State private var arguments: [LaunchArgumentDraft]
+    @State private var requiredEnvironmentValues: Set<UUID> = []
     @State private var showAdvanced = false
     @State private var showProxies = false
     @State private var errorMessage: String?
@@ -28,6 +29,9 @@ struct LocalScriptShortcutSheet: View {
         LocalLaunchEditor(
             title: isEditing ? L10n.tr("Edit Script") : L10n.tr("New Script"),
             isEditing: isEditing, canSave: !draft.scriptPath.isEmpty,
+            hasIncompletePresets: arguments.contains(where: \.needsValue) || draft.environment.contains {
+                requiredEnvironmentValues.contains($0.id) && $0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            },
             showAdvanced: $showAdvanced, save: save
         ) {
             Section {
@@ -84,8 +88,14 @@ struct LocalScriptShortcutSheet: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            LaunchArgumentFields(arguments: $arguments)
-            LaunchEnvironmentFields(entries: $draft.environment)
+            LaunchArgumentFields(
+                arguments: $arguments, presets: LaunchPresetCatalog.scriptArguments,
+                presetNote: L10n.tr("Your script must support these options. Complete any value marked with an ellipsis.")
+            )
+            LaunchEnvironmentFields(
+                entries: $draft.environment, requiredValues: $requiredEnvironmentValues,
+                presets: LaunchPresetCatalog.environmentPresets(for: draft.proxyPresetID, in: store.proxies)
+            )
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
         .alert("WebDock", isPresented: Binding(

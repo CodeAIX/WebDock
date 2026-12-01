@@ -22,6 +22,8 @@
   bounded stdout/stderr, missing App references, and App launch only after successful exit.
 - Launcher category filtering, same-name shortcut captions and website group membership with a mixed library.
 - Late argument/environment text-field reads and writes after deleting a row, including the final row.
+- Launch preset localization, argument token boundaries, needed values, environment-key
+  updates and exclusion of options already supplied by managed Chromium/proxy settings.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
