@@ -545,7 +545,7 @@ private struct ShortcutEditorView: View {
             Text(L10n.tr("This shortcut will be removed from your library and synchronized devices."))
         }
         .alert(
-            "WebDock",
+            "QuickDock",
             isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }

@@ -67,7 +67,7 @@ struct LocalProxyPresetsSheet: View {
         } message: {
             Text(L10n.tr("Shortcuts using this preset will ask you to choose another preset before launching."))
         }
-        .alert("WebDock", isPresented: Binding(
+        .alert("QuickDock", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) {
             Button(L10n.tr("OK"), role: .cancel) {}

@@ -378,7 +378,7 @@ enum SyncError: LocalizedError, Equatable {
         case .httpStatus(let code):
             L10n.tr("The sync server returned HTTP status %ld.", code)
         case .conflict:
-            L10n.tr("The remote sync file changed while WebDock was saving it.")
+            L10n.tr("The remote sync file changed while QuickDock was saving it.")
         case .unsupportedSchema(let version):
             L10n.tr("The sync file uses unsupported schema version %ld.", version)
         case .providerNotConfigured(let message):

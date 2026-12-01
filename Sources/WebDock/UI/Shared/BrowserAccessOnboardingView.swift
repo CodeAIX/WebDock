@@ -15,7 +15,7 @@ struct BrowserAccessOnboardingView: View {
             Text(L10n.tr("Browser Account Access"))
                 .font(.title2.weight(.semibold))
 
-            Text(L10n.tr("WebDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials."))
+            Text(L10n.tr("QuickDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials."))
                 .foregroundStyle(.secondary)
 
             if browsers.isEmpty {
@@ -40,7 +40,7 @@ struct BrowserAccessOnboardingView: View {
                 }
             }
 
-            Text(L10n.tr("macOS controls the actual Files & Folders permission. WebDock can request access, but only you can approve or change the switch in System Settings."))
+            Text(L10n.tr("macOS controls the actual Files & Folders permission. QuickDock can request access, but only you can approve or change the switch in System Settings."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 

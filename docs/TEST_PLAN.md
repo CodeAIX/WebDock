@@ -50,6 +50,8 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
 - Unsaved draft preservation and repeated-command protection in Launcher, Library and Settings.
 - Settings sidebar icons are centered and labels start in the same column. Entire rows, including
   blank padding, respond to mouse clicks.
+- Settings → About opens in English and Simplified Chinese, shows the version and build from
+  the app bundle, and lists how to add, find, launch and configure shortcuts.
 - Global shortcut from another foreground app; custom recording, conflict, cancellation, reset,
   disabled state, real restart retention and existing modal-sheet behavior.
 - Follow System/Chinese/English, live content update and native menus after restart.

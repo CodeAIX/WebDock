@@ -61,7 +61,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             clean build
 
-          APP="$DERIVED_DATA/Build/Products/Release/WebDock.app"
+          APP="$DERIVED_DATA/Build/Products/Release/QuickDock.app"
           test -d "$APP"
           echo "APP_PATH=$APP" >> "$GITHUB_ENV"
 
@@ -72,7 +72,7 @@ jobs:
           python3 scripts/validate_document_types.py "$APP_PATH/Contents/Info.plist"
           python3 scripts/validate_app_icon.py --app "$APP_PATH"
           test "$(plutil -extract LSMinimumSystemVersion raw "$APP_PATH/Contents/Info.plist")" = "13.0"
-          ARCHS_OUTPUT="$(lipo -archs "$APP_PATH/Contents/MacOS/WebDock")"
+          ARCHS_OUTPUT="$(lipo -archs "$APP_PATH/Contents/MacOS/QuickDock")"
           echo "Architectures: $ARCHS_OUTPUT"
           echo "$ARCHS_OUTPUT" | grep -q arm64
           echo "$ARCHS_OUTPUT" | grep -q x86_64

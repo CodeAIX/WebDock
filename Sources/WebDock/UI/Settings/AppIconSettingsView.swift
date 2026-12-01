@@ -24,7 +24,7 @@ struct AppIconSettingsView: View {
                 }
             }
         }
-        .alert("WebDock", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+        .alert("QuickDock", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button(L10n.tr("OK"), role: .cancel) {}
         } message: { Text(errorMessage ?? "") }
     }

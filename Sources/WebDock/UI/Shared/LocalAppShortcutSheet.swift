@@ -76,7 +76,7 @@ struct LocalAppShortcutSheet: View {
         } advanced: {
             Section(L10n.tr("Launch Behavior")) {
                 Toggle(L10n.tr("Launch an independent instance"), isOn: $draft.independentInstance)
-                Text(L10n.tr("Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder."))
+                Text(L10n.tr("Choose this for apps that support multiple instances. QuickDock gives supported Chromium browsers a separate data folder."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             LaunchArgumentFields(
@@ -89,7 +89,7 @@ struct LocalAppShortcutSheet: View {
             )
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
-        .alert("WebDock", isPresented: Binding(
+        .alert("QuickDock", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) {
             Button(L10n.tr("OK"), role: .cancel) {}

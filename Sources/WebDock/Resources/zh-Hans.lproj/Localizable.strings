@@ -1,4 +1,4 @@
-/* WebDock interface strings. English keys are stable; never translate stored identifiers. */
+/* QuickDock interface strings. English keys are stable; never translate stored identifiers. */
 "%@ does not expose a profile for %@ on this Mac. Using the browser default profile." = "此 Mac 上的 %@ 无法提供账号 %@ 的配置，将使用浏览器默认配置。";
 "%@ · browser default" = "%@ · 默认配置";
 "%@, %@, account %@" = "%@，%@，账号 %@";
@@ -6,7 +6,8 @@
 "1 profile available" = "1 个账号配置可用";
 "A device-only override is active. It does not sync to other Macs." = "此 Mac 的专用设置已生效，不会同步到其他 Mac。";
 "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac." = "操作前会先创建安全备份。“替换”会更换当前资料库；“合并”会保留两边内容并采用最新修改。浏览器账号将在此 Mac 上重新匹配。";
-"About WebDock" = "关于 WebDock";
+"About" = "关于";
+"About QuickDock" = "关于 QuickDock";
 "Account" = "账号";
 "Accounts" = "账号";
 "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac." = "账号 %@ 对应多个本地配置。为此 Mac 指定配置前，将使用浏览器默认配置。";
@@ -16,7 +17,7 @@
 "Account access required" = "需要账号访问权限";
 "Account mapping is resolved separately on each Mac." = "账号会在每台 Mac 上独立匹配。";
 "Actions" = "操作";
-"App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs." = "应用界面会立即切换。重新启动 WebDock 后，macOS 菜单和系统对话框将完整使用所选语言。";
+"App content changes immediately. Restart QuickDock to fully update macOS menus and system dialogs." = "应用界面会立即切换。重新启动 QuickDock 后，macOS 菜单和系统对话框将完整使用所选语言。";
 "Appearance" = "外观";
 "Authorize" = "授权";
 "Authorize / Rescan" = "授权 / 重新扫描";
@@ -41,9 +42,9 @@
 "Choose" = "选择";
 "Choose Folder…" = "选择文件夹…";
 "Choose Icon…" = "选择图标…";
-"Choose WebDock Sync Folder" = "选择 WebDock 同步文件夹";
+"Choose QuickDock Sync Folder" = "选择 QuickDock 同步文件夹";
 "Choose Website Icon" = "选择网站图标";
-"Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. WebDock writes WebDockSync.json there." = "选择由 iCloud Drive、Dropbox、OneDrive、Syncthing、NAS 或其他同步工具管理的文件夹。WebDock 会在其中保存 WebDockSync.json。";
+"Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. QuickDock writes WebDockSync.json there." = "选择由 iCloud Drive、Dropbox、OneDrive、Syncthing、NAS 或其他同步工具管理的文件夹。QuickDock 会在其中保存 WebDockSync.json。";
 "Choose a synced folder first." = "请先选择同步文件夹。";
 "Choose a valid PNG, JPEG, ICO or ICNS image up to 4 MB." = "请选择有效的 PNG、JPEG、ICO 或 ICNS 图像，大小不超过 4 MB。";
 "Choose a website launch rule to edit its browser and account settings." = "选择一个快捷方式，编辑网站、浏览器及账号设置。";
@@ -79,7 +80,7 @@
 "Enter a valid WebDAV HTTP or HTTPS folder URL." = "请输入有效的 WebDAV HTTP 或 HTTPS 文件夹网址。";
 "Exit Full Screen" = "退出全屏幕";
 "Export Portable Backup…" = "导出便携备份…";
-"Export WebDock Backup" = "导出 WebDock 备份";
+"Export QuickDock Backup" = "导出 QuickDock 备份";
 "Find" = "查找";
 "Find Next" = "查找下一个";
 "Find Previous" = "查找上一个";
@@ -93,8 +94,8 @@
 "Help" = "帮助";
 "Hidden" = "隐藏";
 "Hide Others" = "隐藏其他应用";
-"Hide WebDock" = "隐藏 WebDock";
-"If an account is missing, WebDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, WebDock falls back to the system default browser." = "找不到账号时，会使用所选浏览器的默认配置并显示提示。找不到浏览器时，会改用系统默认浏览器。";
+"Hide QuickDock" = "隐藏 QuickDock";
+"If an account is missing, QuickDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, QuickDock falls back to the system default browser." = "找不到账号时，会使用所选浏览器的默认配置并显示提示。找不到浏览器时，会改用系统默认浏览器。";
 "Jump to Selection" = "跳到所选内容";
 "Keep Editing" = "继续编辑";
 "Keychain error: %@" = "钥匙串错误：%@";
@@ -104,7 +105,7 @@
 "Launcher" = "启动器";
 "Library" = "资料库";
 "Light" = "浅色";
-"Loading WebDock…" = "正在载入 WebDock…";
+"Loading QuickDock…" = "正在载入 QuickDock…";
 "Manage shortcuts" = "管理快捷方式";
 "Manage shortcuts (⌘2)" = "管理快捷方式 (⌘2)";
 "Merge with Current Library" = "合并到当前资料库";
@@ -149,7 +150,7 @@
 "Privacy" = "隐私";
 "Profile Override" = "本机账号配置";
 "Provider" = "同步方式";
-"Quit WebDock" = "退出 WebDock";
+"Quit QuickDock" = "退出 QuickDock";
 "Redo" = "重做";
 "Refresh" = "重新获取";
 "Reload Saved Values" = "重新载入已保存内容";
@@ -158,7 +159,7 @@
 "Request Access to Installed Browsers" = "请求访问已安装的浏览器";
 "Reset" = "重置";
 "Reset Icon" = "重置图标";
-"Restore WebDock Backup" = "恢复 WebDock 备份";
+"Restore QuickDock Backup" = "恢复 QuickDock 备份";
 "Restore from Backup…" = "从备份恢复…";
 "Retry Automatic Icon" = "重新获取网站图标";
 "Save" = "保存";
@@ -200,7 +201,7 @@
 "Test Connection" = "测试连接";
 "Test Launch" = "测试启动";
 "Testing…" = "正在测试…";
-"The WebDAV folder must already exist. WebDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot." = "WebDAV 文件夹必须已存在。WebDock 使用 ETag/If-Match 防止冲突，仅保存可跨设备携带的数据。";
+"The WebDAV folder must already exist. QuickDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot." = "WebDAV 文件夹必须已存在。QuickDock 使用 ETag/If-Match 防止冲突，仅保存可跨设备携带的数据。";
 "The browser profile metadata is not readable: %@." = "无法读取浏览器账号配置元数据：%@。";
 "The browser profile selected for this Mac no longer exists." = "为此 Mac 选择的浏览器配置已不存在。";
 "The browser selected for this Mac is not installed." = "未安装为此 Mac 选择的浏览器。";
@@ -208,9 +209,9 @@
 "The library contains invalid or duplicate records." = "资料库包含无效或重复记录。";
 "The network request timed out. Try again." = "网络请求超时，请重试。";
 "The password is stored only in macOS Keychain." = "密码仅保存在 macOS 钥匙串中。";
-"The remote sync file changed while WebDock was saving it." = "WebDock 保存期间，远程同步文件已发生变化。";
+"The remote sync file changed while QuickDock was saving it." = "QuickDock 保存期间，远程同步文件已发生变化。";
 "The server requires authentication. Check the saved credentials." = "服务器需要身份验证，请检查已保存的凭据。";
-"The shortcut could not be found in WebDock's local store." = "在 WebDock 本地资料库中找不到此快捷方式。";
+"The shortcut could not be found in QuickDock's local store." = "在 QuickDock 本地资料库中找不到此快捷方式。";
 "The shortcut could not be found." = "找不到此快捷方式。";
 "The shortcut does not contain a valid HTTP or HTTPS URL." = "快捷方式中没有有效的 HTTP 或 HTTPS 网址。";
 "The sync file uses unsupported schema version %ld." = "同步文件使用不受支持的格式版本 %ld。";
@@ -220,8 +221,8 @@
 "Theme" = "主题";
 "There is no internet connection." = "当前没有互联网连接。";
 "This Mac" = "此 Mac";
-"This WebDock data file uses unsupported schema version %ld." = "此 WebDock 数据文件使用不受支持的格式版本 %ld。";
-"This file is not a supported WebDock backup." = "此文件不是受支持的 WebDock 备份。";
+"This QuickDock data file uses unsupported schema version %ld." = "此 QuickDock 数据文件使用不受支持的格式版本 %ld。";
+"This file is not a supported QuickDock backup." = "此文件不是受支持的 QuickDock 备份。";
 "This shortcut changed while you were editing. Save uses your edits, or reload the saved values." = "编辑期间，此快捷方式已发生变化。可以保存当前编辑，或重新载入已保存的内容。";
 "This shortcut will be removed from your library and synchronized devices." = "此快捷方式将从资料库及同步设备中移除。";
 "Toggle sidebar" = "显示或隐藏侧栏";
@@ -236,30 +237,30 @@
 "WebDAV credentials saved to Keychain." = "WebDAV 凭据已保存到钥匙串。";
 "WebDAV folder URL" = "WebDAV 文件夹网址";
 "WebDAV passwords live in macOS Keychain." = "WebDAV 密码保存在 macOS 钥匙串中。";
-"WebDock Backup.webdockbackup" = "WebDock 备份.webdockbackup";
-"WebDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore." = "WebDock 每天最多自动创建一次本地备份，保留最新的 20 份自动备份。每次恢复前都会创建安全备份。";
-"WebDock could not prepare the browser profile route." = "WebDock 无法准备浏览器账号启动方式。";
-"WebDock does not have permission to access this file or folder." = "WebDock 没有访问此文件或文件夹的权限。";
-"WebDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials." = "WebDock 仅读取浏览器账号配置元数据，以识别已登录账号并匹配本地配置。不会读取浏览记录、Cookie、密码或已保存的凭据。";
-"WebDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials." = "WebDock 仅读取匹配账号名称和邮箱所需的浏览器配置元数据。不会读取 Cookie、密码、浏览记录或浏览器中保存的凭据。";
-"WebDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials." = "WebDock 仅读取浏览器账号配置的元数据，用于显示账号名称并通过邮箱匹配本地配置。不会读取浏览记录、Cookie、密码或已保存的凭据。";
+"QuickDock Backup.webdockbackup" = "QuickDock 备份.webdockbackup";
+"QuickDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore." = "QuickDock 每天最多自动创建一次本地备份，保留最新的 20 份自动备份。每次恢复前都会创建安全备份。";
+"QuickDock could not prepare the browser profile route." = "QuickDock 无法准备浏览器账号启动方式。";
+"QuickDock does not have permission to access this file or folder." = "QuickDock 没有访问此文件或文件夹的权限。";
+"QuickDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials." = "QuickDock 仅读取浏览器账号配置元数据，以识别已登录账号并匹配本地配置。不会读取浏览记录、Cookie、密码或已保存的凭据。";
+"QuickDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials." = "QuickDock 仅读取匹配账号名称和邮箱所需的浏览器配置元数据。不会读取 Cookie、密码、浏览记录或浏览器中保存的凭据。";
+"QuickDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials." = "QuickDock 仅读取浏览器账号配置的元数据，用于显示账号名称并通过邮箱匹配本地配置。不会读取浏览记录、Cookie、密码或已保存的凭据。";
 "Website" = "网站";
 "Website icon unavailable. Right-click to retry." = "网站图标暂不可用，右键点击可重试。";
 "Website icon, %@" = "网站图标，%@";
 "Window" = "窗口";
 "Zoom" = "缩放";
 "default" = "默认";
-"macOS controls the actual Files & Folders permission. WebDock can request access, but only you can approve or change the switch in System Settings." = "“文件与文件夹”权限由 macOS 管理。WebDock 可以发起请求，但授权及开关变更必须由你在系统设置中完成。";
-"macOS owns the Files & Folders permission. WebDock can trigger the access request but cannot enable the system switch for you." = "“文件与文件夹”权限由 macOS 管理。WebDock 可以发起访问请求，但无法代你开启系统权限。";
+"macOS controls the actual Files & Folders permission. QuickDock can request access, but only you can approve or change the switch in System Settings." = "“文件与文件夹”权限由 macOS 管理。QuickDock 可以发起请求，但授权及开关变更必须由你在系统设置中完成。";
+"macOS owns the Files & Folders permission. QuickDock can trigger the access request but cannot enable the system switch for you." = "“文件与文件夹”权限由 macOS 管理。QuickDock 可以发起访问请求，但无法代你开启系统权限。";
 "macOS could not open the shortcut." = "macOS 无法打开此快捷方式。";
-"WebDock Settings" = "WebDock 设置";
+"QuickDock Settings" = "QuickDock 设置";
 "Language" = "语言";
 "Application icon" = "应用图标";
 "Choose ICNS…" = "选择 ICNS 图标…";
 "Restore Default Icon" = "恢复默认图标";
 "Choose a valid ICNS application icon." = "请选择有效的 ICNS 应用图标。";
 "The ICNS file must be no larger than 16 MB." = "ICNS 文件不能超过 16 MB。";
-"After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep WebDock in Applications, and retry here." = "替换 ad-hoc 签名版本后，macOS 可能要求重新授权。请退出其他副本，将 WebDock 保持在 Applications 中，然后在此重试。";
+"After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep QuickDock in Applications, and retry here." = "替换 ad-hoc 签名版本后，macOS 可能要求重新授权。请退出其他副本，将 QuickDock 保持在 Applications 中，然后在此重试。";
 "Customizes the running Dock and app-switcher icon and persists after restart. Finder keeps the installed app icon. This choice is local and is not synchronized." = "自定义运行中的程序坞与应用切换器图标，重启后仍保留。Finder 保持安装包图标。此选择仅存本机，不参与同步。";
 "Global Shortcut" = "全局快捷键";
 "Enable global Launcher shortcut" = "启用 Launcher 全局快捷键";
@@ -272,7 +273,7 @@
 "This shortcut is in use by macOS or another application. Choose a different combination." = "此快捷键已被 macOS 或其他应用占用，请更换组合。";
 "The global shortcut could not be registered (error %d). Try another combination." = "无法注册全局快捷键（错误 %d），请尝试其他组合。";
 "Press a key combination. Escape cancels; switching away cancels recording." = "请按下组合键。按 Esc 或切换到其他应用可取消录制。";
-"Open Launcher from any application while WebDock is running. This shortcut is saved only on this Mac." = "WebDock 运行时，可在任何应用中唤出 Launcher。此快捷键仅保存在本机。";
+"Open Launcher from any application while QuickDock is running. This shortcut is saved only on this Mac." = "QuickDock 运行时，可在任何应用中唤出 Launcher。此快捷键仅保存在本机。";
 
 /* Local application launch */
 "Enter a name." = "请输入名称。";
@@ -283,7 +284,7 @@
 "This proxy preset is missing. Select another preset or choose None." = "此代理预设已不存在。请选择其他预设或选择「无」。";
 "Remove custom proxy settings that conflict with this preset." = "请移除与此预设冲突的自定义代理设置。";
 "Chromium proxy presets use HTTP, HTTPS or SOCKS5 URLs." = "Chromium 参数使用 HTTP、HTTPS 或 SOCKS5 代理地址。";
-"WebDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument." = "WebDock 为此独立浏览器实例管理数据目录。请移除自定义的 --user-data-dir 参数。";
+"QuickDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument." = "QuickDock 为此独立浏览器实例管理数据目录。请移除自定义的 --user-data-dir 参数。";
 "This app is already running. Quit it, then open this shortcut to apply its launch settings." = "此应用正在运行。请退出应用后再打开此快捷方式，以应用启动设置。";
 "macOS could not launch the application." = "macOS 无法启动此应用。";
 "The local launch library could not be read. Check LocalLaunches.json before editing." = "无法读取本机启动库。请检查 LocalLaunches.json 后再编辑。";
@@ -297,7 +298,7 @@
 "Environment Variables" = "环境变量";
 "Chromium Arguments" = "Chromium 参数";
 "Launch an independent instance" = "启动独立实例";
-"Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder." = "适用于支持多实例的应用。WebDock 会为支持的 Chromium 浏览器分配独立的数据文件夹。";
+"Choose this for apps that support multiple instances. QuickDock gives supported Chromium browsers a separate data folder." = "适用于支持多实例的应用。QuickDock 会为支持的 Chromium 浏览器分配独立的数据文件夹。";
 "Advanced" = "高级";
 "Launch Arguments" = "启动参数";
 "Argument %ld" = "参数 %ld";
@@ -341,7 +342,7 @@
 "Script ended with signal %d." = "脚本因信号 %d 终止。";
 "Script exited with code %d." = "脚本已退出，退出码为 %d。";
 "Script completed and App opened." = "脚本已完成，应用已打开。";
-"This script has not run in this WebDock session." = "此脚本在本次 WebDock 会话中尚未运行。";
+"This script has not run in this QuickDock session." = "此脚本在本次 QuickDock 会话中尚未运行。";
 "No output." = "无输出。";
 
 /* Launcher categories and local shortcut editor layout */
@@ -518,3 +519,8 @@
 "Enter the preset value to save." = "请补全预设值后保存。";
 "Enter a value" = "填写值";
 "Complete the preset values before saving." = "请补全预设值后保存。";
+"Version %@ · Build %@" = "版本 %@（构建 %@）";
+"Quick Start" = "快速上手";
+"Click the Dock icon to open Launcher. Search by name and press Return to launch." = "点击 Dock 图标打开启动器，按名称搜索后按回车启动。";
+"Click ＋ in Launcher to add a website, app, or script shortcut." = "点击启动器的「＋」，添加网页、应用或脚本快捷方式。";
+"Edit an app or script shortcut and open Advanced to set arguments and environment variables." = "编辑应用或脚本快捷方式，打开「高级」设置启动参数和环境变量。";

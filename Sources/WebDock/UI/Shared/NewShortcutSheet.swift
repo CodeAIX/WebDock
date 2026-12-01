@@ -84,7 +84,7 @@ struct NewShortcutSheet: View {
             }
         }
         .alert(
-            "WebDock",
+            "QuickDock",
             isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }

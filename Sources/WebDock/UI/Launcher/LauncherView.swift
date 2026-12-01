@@ -458,7 +458,7 @@ struct LauncherView: View {
             Button(L10n.tr("Cancel"), role: .cancel) { pendingDelete = nil }
         }
         .alert(
-            "WebDock",
+            "QuickDock",
             isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }

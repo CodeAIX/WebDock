@@ -77,7 +77,7 @@ enum L10n {
         }
         if nsError.domain == NSCocoaErrorDomain {
             switch CocoaError.Code(rawValue: nsError.code) {
-            case .fileReadNoPermission, .fileWriteNoPermission: return tr("WebDock does not have permission to access this file or folder.")
+            case .fileReadNoPermission, .fileWriteNoPermission: return tr("QuickDock does not have permission to access this file or folder.")
             case .fileReadNoSuchFile: return tr("The file or folder could not be found.")
             default: break
             }
@@ -127,7 +127,7 @@ struct LanguageSettingsView: View {
             Text(verbatim: "简体中文").tag(InterfaceLanguage.simplifiedChinese)
             Text(verbatim: "English").tag(InterfaceLanguage.english)
         }
-        Text(L10n.tr("App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs."))
+        Text(L10n.tr("App content changes immediately. Restart QuickDock to fully update macOS menus and system dialogs."))
             .font(.caption).foregroundStyle(.secondary)
     }
 }

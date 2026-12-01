@@ -1,55 +1,62 @@
-<p align="center"><img src="Sources/WebDock/Resources/WebDock.icon/Assets/WebDock.png" width="128" alt="WebDock icon"></p>
+<p align="center"><img src="Sources/WebDock/Resources/WebDock.icon/Assets/WebDock.png" width="128" alt="QuickDock icon"></p>
 
-# WebDock
+# QuickDock
 
-**One Dock icon for your websites, browsers and accounts.**
+**One Dock icon for websites, apps, and scripts.**
 
-**English** · [简体中文](README.md) · [Download 1.1.0](https://github.com/CodeAIX/WebDock/releases/latest)
+**English** · [简体中文](README.md)
 
-WebDock is a native macOS website launcher. Search, organize and open websites from Launcher, choose a browser and a supported browser account for each site, and carry the same launch rules between Macs through backup or synchronization.
+QuickDock is a native macOS launcher. Search shortcuts by name, pick a browser and account for each site, and set launch arguments and environment variables for apps and scripts. Website rules can sync between Macs.
 
 Requires **macOS 13.0 or later**. The universal application supports **Intel and Apple Silicon**.
 
 ## Download and install
 
-Download from [GitHub Releases](https://github.com/CodeAIX/WebDock/releases/latest):
+QuickDock 1.0.0 is available in the following formats.
 
 | File | Purpose |
 | --- | --- |
-| `WebDock-1.1.0-macos-universal.dmg` | Open and drag WebDock to Applications |
-| `WebDock-1.1.0-macos-universal.zip` | Extract and move WebDock.app to Applications |
-| `WebDock.icns` | Standalone application icon |
+| `QuickDock-1.0.0-macos-universal.dmg` | Open and drag QuickDock to Applications |
+| `QuickDock-1.0.0-macos-universal.zip` | Extract and move QuickDock.app to Applications |
+| `QuickDock-1.0.0-source.zip` | The corresponding source code |
+| `QuickDock.icns` | Standalone application icon |
 | `SHA256SUMS.txt` | SHA-256 checksums for the downloads |
 
 Packages are ad-hoc signed and are not Developer ID signed or Apple notarized. If macOS blocks the first launch, verify the download source and follow [Apple’s guidance for opening apps](https://support.apple.com/en-us/102445).
 
-To update, quit WebDock and replace the application in Applications. Your library is stored in your user Application Support folder. You can create a backup in Settings → Backup before updating.
+To upgrade from WebDock, quit it and move QuickDock to Applications. QuickDock uses your existing library. You can create a backup in Settings → Backup before upgrading.
 
 ## Get started
 
-1. Open WebDock, click `+` in Launcher and enter a name and an HTTP/HTTPS website address.
-2. Optionally choose a browser and, for browsers that support account routing, an account email.
-3. Click a website icon to open it. Find sites with search, the group sidebar or keyboard navigation.
-4. Use the bookmark button to open Library and edit launch rules, groups, icons and this Mac’s browser overrides.
+1. Open QuickDock, click `+` in Launcher, and choose a website, app, or script.
+2. Enter an HTTP/HTTPS address for a website and optionally choose a browser and account. For an app or script, choose a local file.
+3. Click an icon to launch, or search by name and press Return. Library can filter by websites, apps, or scripts.
+4. Use the bookmark button to open Library and edit shortcuts. Settings → About shows the version, build number, and quick-start guide.
 
 ## Launcher and Library
 
 - One Dock entry; click its Dock icon to show or hide Launcher.
 - Search websites and groups, navigate with arrow keys and launch with Return.
-- Drag to reorder in the unfiltered All Shortcuts view; ordering survives restart.
+- Drag to reorder in the unfiltered All view; ordering survives restart.
 - Create, edit, duplicate and delete website rules, with protection for unsaved drafts.
 - Automatically discover website icons or choose local images, with browser badges and resolution warnings.
 
+## Apps and scripts
+
+- Apps support launch arguments, environment variables, and proxy presets. If an app is already running, quit it before applying changed launch settings. Apps that support multiple instances can launch independently.
+- Scripts can specify an interpreter, working directory, arguments, and environment variables. They can open an app shortcut on success.
+- App and script shortcuts and proxy presets stay on this Mac.
+
 ## Global shortcut
 
-While WebDock is running, press **⌃⌥W (Control + Option + W)** to open Launcher from another application.
+While QuickDock is running, press **⌃⌥W (Control + Option + W)** to open Launcher from another application.
 
 Settings → General → Global Shortcut lets you enable, disable, record a new combination or restore the default. Your choice stays on this Mac and survives restart. Registration conflicts display a message and preserve the previous choice. Press Escape to cancel recording.
 
 | Shortcut | Action |
 | --- | --- |
 | `⌃⌥W` | Open Launcher globally; customizable |
-| `⌘1` | Open Launcher within WebDock |
+| `⌘1` | Open Launcher within QuickDock |
 | `⌘2` | Open Library |
 | `⌘N` | New shortcut |
 | `⌘F` | Search in Launcher |
@@ -65,7 +72,7 @@ Chrome, Chromium, Edge, Brave and Vivaldi support matching locally signed-in acc
 - A missing browser falls back to the system default browser with a warning.
 - If account matching is ambiguous, choose a local override in Library’s This Mac area. It does not affect other Macs.
 
-macOS may require permission to read browser profile metadata. Use Authorize / Rescan in Settings → Accounts, then follow the system’s Files & Folders permission prompts. WebDock cannot enable system permissions on your behalf.
+macOS may require permission to read browser profile metadata. Use Authorize / Rescan in Settings → Accounts, then follow the system’s Files & Folders permission prompts. QuickDock cannot enable system permissions on your behalf.
 
 ## Backup and restore
 
@@ -90,24 +97,24 @@ Both methods exchange `WebDockSync.json`. Website rules, groups, ordering and we
 - Simplified Chinese and English, following the system by default or manually selected in General Settings.
 - App content updates immediately; restart for macOS menus and system dialogs to fully adopt the selected language.
 - System, light and dark appearance; configurable grid density, subtitles, sidebar and badges.
-- Globe and colorful orbital ribbon artwork as the default app icon.
+- A blue tile with mint cards and a launch chevron as the default app icon.
 - Choose a local ICNS in Appearance to customize the running Dock / ⌘Tab icon, or restore the default. Finder keeps the installed application’s default icon.
 
 ## Privacy and data
 
-WebDock reads only browser profile metadata needed to match accounts. It does not read cookies, passwords, browsing history or page content. Automatic website icons request public icon information from the corresponding website without browser cookies or credentials.
+QuickDock reads only browser profile metadata needed to match accounts. It does not read cookies, passwords, browsing history or page content. Automatic website icons request public icon information from the corresponding website without browser cookies or credentials.
 
 Your library is stored in `~/Library/Application Support/WebDock/`. Portable backups and sync data may contain website addresses, account emails and website icons you configure. Choose trusted storage locations and sync services. Use HTTPS for remote WebDAV connections.
 
 ## FAQ
 
-**The global shortcut does nothing.** Confirm WebDock is running, check the switch and any registration error in General Settings, and record a different combination if needed.
+**The global shortcut does nothing.** Confirm QuickDock is running, check the switch and any registration error in General Settings, and record a different combination if needed.
 
-**Browser accounts are missing after an update.** Keep one WebDock copy in Applications, quit other copies, and retry Authorize / Rescan. Different ad-hoc signed builds may require authorization again; macOS manages these permissions.
+**Browser accounts are missing after an update.** Keep one QuickDock copy in Applications, quit other copies, and retry Authorize / Rescan. Different ad-hoc signed builds may require authorization again; macOS manages these permissions.
 
 **Can I import browser shortcut files?** Create a website rule directly. Importing `.crwebloc`, `.webloc` and `.url` files is not supported.
 
-**Does synchronization copy browser sign-ins?** No. Install browsers and sign in separately on each Mac. WebDock synchronizes launch rules only.
+**Does synchronization copy browser sign-ins?** No. Install browsers and sign in separately on each Mac. QuickDock synchronizes launch rules only.
 
 ## More information
 

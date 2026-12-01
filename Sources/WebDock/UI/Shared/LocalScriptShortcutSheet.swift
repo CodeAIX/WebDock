@@ -98,7 +98,7 @@ struct LocalScriptShortcutSheet: View {
             )
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
-        .alert("WebDock", isPresented: Binding(
+        .alert("QuickDock", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) {
             Button(L10n.tr("OK"), role: .cancel) {}
@@ -145,7 +145,7 @@ struct ScriptRunSummary: View {
                 Text(state.summary)
             }
         } else {
-            Text(L10n.tr("This script has not run in this WebDock session.")).foregroundStyle(.secondary)
+            Text(L10n.tr("This script has not run in this QuickDock session.")).foregroundStyle(.secondary)
         }
     }
 }

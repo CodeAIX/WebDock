@@ -34,7 +34,7 @@ struct GlobalHotKeySettingsView: View {
             }
             Text(service.isRecording
                 ? L10n.tr("Press a key combination. Escape cancels; switching away cancels recording.")
-                : L10n.tr("Open Launcher from any application while WebDock is running. This shortcut is saved only on this Mac."))
+                : L10n.tr("Open Launcher from any application while QuickDock is running. This shortcut is saved only on this Mac."))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onDisappear { service.cancelRecording() }

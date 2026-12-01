@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--app', type=Path, help='Also verify the built WebDock.app')
+parser.add_argument('--app', type=Path, help='Also verify the built QuickDock.app')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 icon = root / 'Design/AppIcon/WebDock.icns'

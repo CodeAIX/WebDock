@@ -81,7 +81,7 @@ enum LocalLaunchError: LocalizedError, Equatable {
         case .missingProxy: L10n.tr("This proxy preset is missing. Select another preset or choose None.")
         case .proxyConflict: L10n.tr("Remove custom proxy settings that conflict with this preset.")
         case .unsupportedChromiumProxy: L10n.tr("Chromium proxy presets use HTTP, HTTPS or SOCKS5 URLs.")
-        case .managedDataDirectory: L10n.tr("WebDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument.")
+        case .managedDataDirectory: L10n.tr("QuickDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument.")
         case .alreadyRunning: L10n.tr("This app is already running. Quit it, then open this shortcut to apply its launch settings.")
         case .openingInProgress: L10n.tr("This App is already opening.")
         case .openFailed: L10n.tr("macOS could not launch the application.")

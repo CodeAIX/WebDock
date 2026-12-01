@@ -7,6 +7,8 @@
 - No third-party runtime packages or paid Apple capabilities are required.
 
 The generated Xcode project is local output. Source configuration is project.yml.
+The WebDock scheme builds `QuickDock.app`; the bundle identifier and storage names
+are retained for compatibility with existing WebDock libraries.
 
 ```sh
 xcodegen generate

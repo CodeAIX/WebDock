@@ -2,7 +2,7 @@
 # Read-only package/host evidence. Never launches WebDock or reads its library/accounts.
 set -euo pipefail
 usage() {
-    echo "Usage: $0 --app /path/WebDock.app --output-dir /path/new-report-directory" >&2
+    echo "Usage: $0 --app /path/QuickDock.app --output-dir /path/new-report-directory" >&2
     exit 2
 }
 APP_PATH=""

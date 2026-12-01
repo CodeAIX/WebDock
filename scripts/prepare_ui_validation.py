@@ -9,11 +9,11 @@ import subprocess
 import uuid
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--app', required=True, type=Path, help='Debug WebDock.app')
+parser.add_argument('--app', required=True, type=Path, help='Debug QuickDock.app')
 parser.add_argument('--output-dir', required=True, type=Path, help='New fixture output directory')
 args = parser.parse_args()
-if not (args.app / 'Contents/MacOS/WebDock.debug.dylib').exists():
-    parser.error('Use an Xcode Debug build with WebDock.debug.dylib, not a release app.')
+if not (args.app / 'Contents/MacOS/QuickDock.debug.dylib').exists():
+    parser.error('Use an Xcode Debug build with QuickDock.debug.dylib, not a release app.')
 if args.output_dir.exists():
     parser.error('Output directory already exists; choose a new directory to preserve previous results.')
 args.output_dir.mkdir(parents=True)
@@ -29,12 +29,12 @@ shortcuts = [dict(id=str(uuid.uuid4()), displayName=name, normalizedURLString=ur
              for index, (name, url) in enumerate(sites)]
 (root / 'Canonical.json').write_text(json.dumps(dict(schemaVersion=1, shortcuts=shortcuts,
     groups=[dict(id=group, name='Websites', sortIndex=0, createdAt=now, updatedAt=now)]), indent=2))
-app = args.output_dir / 'WebDock UI Validation.app'
+app = args.output_dir / 'QuickDock UI Validation.app'
 shutil.copytree(args.app, app)
 plist = app / 'Contents/Info.plist'
 info = plistlib.loads(plist.read_bytes())
 info['CFBundleIdentifier'] = 'io.github.codeaix.WebDock.validation'
-info['CFBundleDisplayName'] = 'WebDock UI Validation'
+info['CFBundleDisplayName'] = 'QuickDock UI Validation'
 info['WebDockValidationLibrary'] = str(root)
 plist.write_bytes(plistlib.dumps(info))
 subprocess.run(['codesign', '--force', '--deep', '--sign', '-', '--timestamp=none', str(app)], check=True)

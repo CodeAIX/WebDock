@@ -1,4 +1,4 @@
-/* WebDock interface strings. English keys are stable; never translate stored identifiers. */
+/* QuickDock interface strings. English keys are stable; never translate stored identifiers. */
 "%@ does not expose a profile for %@ on this Mac. Using the browser default profile." = "%@ does not expose a profile for %@ on this Mac. Using the browser default profile.";
 "%@ · browser default" = "%@ · browser default";
 "%@, %@, account %@" = "%@, %@, account %@";
@@ -6,7 +6,8 @@
 "1 profile available" = "1 profile available";
 "A device-only override is active. It does not sync to other Macs." = "A device-only override is active. It does not sync to other Macs.";
 "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac." = "A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac.";
-"About WebDock" = "About WebDock";
+"About" = "About";
+"About QuickDock" = "About QuickDock";
 "Account" = "Account";
 "Accounts" = "Accounts";
 "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac." = "Account %@ exists in more than one local profile. Using the browser default until you choose a profile for this Mac.";
@@ -16,7 +17,7 @@
 "Account access required" = "Account access required";
 "Account mapping is resolved separately on each Mac." = "Account mapping is resolved separately on each Mac.";
 "Actions" = "Actions";
-"App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs." = "App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs.";
+"App content changes immediately. Restart QuickDock to fully update macOS menus and system dialogs." = "App content changes immediately. Restart QuickDock to fully update macOS menus and system dialogs.";
 "Appearance" = "Appearance";
 "Authorize" = "Authorize";
 "Authorize / Rescan" = "Authorize / Rescan";
@@ -41,9 +42,9 @@
 "Choose" = "Choose";
 "Choose Folder…" = "Choose Folder…";
 "Choose Icon…" = "Choose Icon…";
-"Choose WebDock Sync Folder" = "Choose WebDock Sync Folder";
+"Choose QuickDock Sync Folder" = "Choose QuickDock Sync Folder";
 "Choose Website Icon" = "Choose Website Icon";
-"Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. WebDock writes WebDockSync.json there." = "Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. WebDock writes WebDockSync.json there.";
+"Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. QuickDock writes WebDockSync.json there." = "Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. QuickDock writes WebDockSync.json there.";
 "Choose a synced folder first." = "Choose a synced folder first.";
 "Choose a valid PNG, JPEG, ICO or ICNS image up to 4 MB." = "Choose a valid PNG, JPEG, ICO or ICNS image up to 4 MB.";
 "Choose a website launch rule to edit its browser and account settings." = "Choose a website launch rule to edit its browser and account settings.";
@@ -79,7 +80,7 @@
 "Enter a valid WebDAV HTTP or HTTPS folder URL." = "Enter a valid WebDAV HTTP or HTTPS folder URL.";
 "Exit Full Screen" = "Exit Full Screen";
 "Export Portable Backup…" = "Export Portable Backup…";
-"Export WebDock Backup" = "Export WebDock Backup";
+"Export QuickDock Backup" = "Export QuickDock Backup";
 "Find" = "Find";
 "Find Next" = "Find Next";
 "Find Previous" = "Find Previous";
@@ -93,8 +94,8 @@
 "Help" = "Help";
 "Hidden" = "Hidden";
 "Hide Others" = "Hide Others";
-"Hide WebDock" = "Hide WebDock";
-"If an account is missing, WebDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, WebDock falls back to the system default browser." = "If an account is missing, WebDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, WebDock falls back to the system default browser.";
+"Hide QuickDock" = "Hide QuickDock";
+"If an account is missing, QuickDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, QuickDock falls back to the system default browser." = "If an account is missing, QuickDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, QuickDock falls back to the system default browser.";
 "Jump to Selection" = "Jump to Selection";
 "Keep Editing" = "Keep Editing";
 "Keychain error: %@" = "Keychain error: %@";
@@ -104,7 +105,7 @@
 "Launcher" = "Launcher";
 "Library" = "Library";
 "Light" = "Light";
-"Loading WebDock…" = "Loading WebDock…";
+"Loading QuickDock…" = "Loading QuickDock…";
 "Manage shortcuts" = "Manage shortcuts";
 "Manage shortcuts (⌘2)" = "Manage shortcuts (⌘2)";
 "Merge with Current Library" = "Merge with Current Library";
@@ -149,7 +150,7 @@
 "Privacy" = "Privacy";
 "Profile Override" = "Profile Override";
 "Provider" = "Provider";
-"Quit WebDock" = "Quit WebDock";
+"Quit QuickDock" = "Quit QuickDock";
 "Redo" = "Redo";
 "Refresh" = "Refresh";
 "Reload Saved Values" = "Reload Saved Values";
@@ -158,7 +159,7 @@
 "Request Access to Installed Browsers" = "Request Access to Installed Browsers";
 "Reset" = "Reset";
 "Reset Icon" = "Reset Icon";
-"Restore WebDock Backup" = "Restore WebDock Backup";
+"Restore QuickDock Backup" = "Restore QuickDock Backup";
 "Restore from Backup…" = "Restore from Backup…";
 "Retry Automatic Icon" = "Retry Automatic Icon";
 "Save" = "Save";
@@ -200,7 +201,7 @@
 "Test Connection" = "Test Connection";
 "Test Launch" = "Test Launch";
 "Testing…" = "Testing…";
-"The WebDAV folder must already exist. WebDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot." = "The WebDAV folder must already exist. WebDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot.";
+"The WebDAV folder must already exist. QuickDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot." = "The WebDAV folder must already exist. QuickDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot.";
 "The browser profile metadata is not readable: %@." = "The browser profile metadata is not readable: %@.";
 "The browser profile selected for this Mac no longer exists." = "The browser profile selected for this Mac no longer exists.";
 "The browser selected for this Mac is not installed." = "The browser selected for this Mac is not installed.";
@@ -208,9 +209,9 @@
 "The library contains invalid or duplicate records." = "The library contains invalid or duplicate records.";
 "The network request timed out. Try again." = "The network request timed out. Try again.";
 "The password is stored only in macOS Keychain." = "The password is stored only in macOS Keychain.";
-"The remote sync file changed while WebDock was saving it." = "The remote sync file changed while WebDock was saving it.";
+"The remote sync file changed while QuickDock was saving it." = "The remote sync file changed while QuickDock was saving it.";
 "The server requires authentication. Check the saved credentials." = "The server requires authentication. Check the saved credentials.";
-"The shortcut could not be found in WebDock's local store." = "The shortcut could not be found in WebDock's local store.";
+"The shortcut could not be found in QuickDock's local store." = "The shortcut could not be found in QuickDock's local store.";
 "The shortcut could not be found." = "The shortcut could not be found.";
 "The shortcut does not contain a valid HTTP or HTTPS URL." = "The shortcut does not contain a valid HTTP or HTTPS URL.";
 "The sync file uses unsupported schema version %ld." = "The sync file uses unsupported schema version %ld.";
@@ -220,8 +221,8 @@
 "Theme" = "Theme";
 "There is no internet connection." = "There is no internet connection.";
 "This Mac" = "This Mac";
-"This WebDock data file uses unsupported schema version %ld." = "This WebDock data file uses unsupported schema version %ld.";
-"This file is not a supported WebDock backup." = "This file is not a supported WebDock backup.";
+"This QuickDock data file uses unsupported schema version %ld." = "This QuickDock data file uses unsupported schema version %ld.";
+"This file is not a supported QuickDock backup." = "This file is not a supported QuickDock backup.";
 "This shortcut changed while you were editing. Save uses your edits, or reload the saved values." = "This shortcut changed while you were editing. Save uses your edits, or reload the saved values.";
 "This shortcut will be removed from your library and synchronized devices." = "This shortcut will be removed from your library and synchronized devices.";
 "Toggle sidebar" = "Toggle sidebar";
@@ -236,30 +237,30 @@
 "WebDAV credentials saved to Keychain." = "WebDAV credentials saved to Keychain.";
 "WebDAV folder URL" = "WebDAV folder URL";
 "WebDAV passwords live in macOS Keychain." = "WebDAV passwords live in macOS Keychain.";
-"WebDock Backup.webdockbackup" = "WebDock Backup.webdockbackup";
-"WebDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore." = "WebDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore.";
-"WebDock could not prepare the browser profile route." = "WebDock could not prepare the browser profile route.";
-"WebDock does not have permission to access this file or folder." = "WebDock does not have permission to access this file or folder.";
-"WebDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials." = "WebDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials.";
-"WebDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials." = "WebDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials.";
-"WebDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials." = "WebDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials.";
+"QuickDock Backup.webdockbackup" = "QuickDock Backup.webdockbackup";
+"QuickDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore." = "QuickDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore.";
+"QuickDock could not prepare the browser profile route." = "QuickDock could not prepare the browser profile route.";
+"QuickDock does not have permission to access this file or folder." = "QuickDock does not have permission to access this file or folder.";
+"QuickDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials." = "QuickDock reads browser profile metadata only to identify signed-in accounts and match them to local browser profiles. It does not read browsing history, cookies, passwords, or saved credentials.";
+"QuickDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials." = "QuickDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials.";
+"QuickDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials." = "QuickDock reads only browser profile metadata so it can show your account names and match an account email to the correct local browser profile. It does not read browsing history, cookies, passwords, or saved credentials.";
 "Website" = "Website";
 "Website icon unavailable. Right-click to retry." = "Website icon unavailable. Right-click to retry.";
 "Website icon, %@" = "Website icon, %@";
 "Window" = "Window";
 "Zoom" = "Zoom";
 "default" = "default";
-"macOS controls the actual Files & Folders permission. WebDock can request access, but only you can approve or change the switch in System Settings." = "macOS controls the actual Files & Folders permission. WebDock can request access, but only you can approve or change the switch in System Settings.";
-"macOS owns the Files & Folders permission. WebDock can trigger the access request but cannot enable the system switch for you." = "macOS owns the Files & Folders permission. WebDock can trigger the access request but cannot enable the system switch for you.";
+"macOS controls the actual Files & Folders permission. QuickDock can request access, but only you can approve or change the switch in System Settings." = "macOS controls the actual Files & Folders permission. QuickDock can request access, but only you can approve or change the switch in System Settings.";
+"macOS owns the Files & Folders permission. QuickDock can trigger the access request but cannot enable the system switch for you." = "macOS owns the Files & Folders permission. QuickDock can trigger the access request but cannot enable the system switch for you.";
 "macOS could not open the shortcut." = "macOS could not open the shortcut.";
-"WebDock Settings" = "WebDock Settings";
+"QuickDock Settings" = "QuickDock Settings";
 "Language" = "Language";
 "Application icon" = "Application icon";
 "Choose ICNS…" = "Choose ICNS…";
 "Restore Default Icon" = "Restore Default Icon";
 "Choose a valid ICNS application icon." = "Choose a valid ICNS application icon.";
 "The ICNS file must be no larger than 16 MB." = "The ICNS file must be no larger than 16 MB.";
-"After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep WebDock in Applications, and retry here." = "After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep WebDock in Applications, and retry here.";
+"After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep QuickDock in Applications, and retry here." = "After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep QuickDock in Applications, and retry here.";
 "Customizes the running Dock and app-switcher icon and persists after restart. Finder keeps the installed app icon. This choice is local and is not synchronized." = "Customizes the running Dock and app-switcher icon and persists after restart. Finder keeps the installed app icon. This choice is local and is not synchronized.";
 "Global Shortcut" = "Global Shortcut";
 "Enable global Launcher shortcut" = "Enable global Launcher shortcut";
@@ -272,7 +273,7 @@
 "This shortcut is in use by macOS or another application. Choose a different combination." = "This shortcut is in use by macOS or another application. Choose a different combination.";
 "The global shortcut could not be registered (error %d). Try another combination." = "The global shortcut could not be registered (error %d). Try another combination.";
 "Press a key combination. Escape cancels; switching away cancels recording." = "Press a key combination. Escape cancels; switching away cancels recording.";
-"Open Launcher from any application while WebDock is running. This shortcut is saved only on this Mac." = "Open Launcher from any application while WebDock is running. This shortcut is saved only on this Mac.";
+"Open Launcher from any application while QuickDock is running. This shortcut is saved only on this Mac." = "Open Launcher from any application while QuickDock is running. This shortcut is saved only on this Mac.";
 
 /* Local application launch */
 "Enter a name." = "Enter a name.";
@@ -283,7 +284,7 @@
 "This proxy preset is missing. Select another preset or choose None." = "This proxy preset is missing. Select another preset or choose None.";
 "Remove custom proxy settings that conflict with this preset." = "Remove custom proxy settings that conflict with this preset.";
 "Chromium proxy presets use HTTP, HTTPS or SOCKS5 URLs." = "Chromium proxy presets use HTTP, HTTPS or SOCKS5 URLs.";
-"WebDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument." = "WebDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument.";
+"QuickDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument." = "QuickDock manages the user data directory for this independent browser instance. Remove the custom --user-data-dir argument.";
 "This app is already running. Quit it, then open this shortcut to apply its launch settings." = "This app is already running. Quit it, then open this shortcut to apply its launch settings.";
 "macOS could not launch the application." = "macOS could not launch the application.";
 "The local launch library could not be read. Check LocalLaunches.json before editing." = "The local launch library could not be read. Check LocalLaunches.json before editing.";
@@ -297,7 +298,7 @@
 "Environment Variables" = "Environment Variables";
 "Chromium Arguments" = "Chromium Arguments";
 "Launch an independent instance" = "Launch an independent instance";
-"Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder." = "Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder.";
+"Choose this for apps that support multiple instances. QuickDock gives supported Chromium browsers a separate data folder." = "Choose this for apps that support multiple instances. QuickDock gives supported Chromium browsers a separate data folder.";
 "Advanced" = "Advanced";
 "Launch Arguments" = "Launch Arguments";
 "Argument %ld" = "Argument %ld";
@@ -341,7 +342,7 @@
 "Script ended with signal %d." = "Script ended with signal %d.";
 "Script exited with code %d." = "Script exited with code %d.";
 "Script completed and App opened." = "Script completed and App opened.";
-"This script has not run in this WebDock session." = "This script has not run in this WebDock session.";
+"This script has not run in this QuickDock session." = "This script has not run in this QuickDock session.";
 "No output." = "No output.";
 
 /* Launcher categories and local shortcut editor layout */
@@ -518,3 +519,8 @@
 "Enter the preset value to save." = "Enter the preset value to save.";
 "Enter a value" = "Enter a value";
 "Complete the preset values before saving." = "Complete the preset values before saving.";
+"Version %@ · Build %@" = "Version %@ · Build %@";
+"Quick Start" = "Quick Start";
+"Click the Dock icon to open Launcher. Search by name and press Return to launch." = "Click the Dock icon to open Launcher. Search by name and press Return to launch.";
+"Click ＋ in Launcher to add a website, app, or script shortcut." = "Click ＋ in Launcher to add a website, app, or script shortcut.";
+"Edit an app or script shortcut and open Advanced to set arguments and environment variables." = "Edit an app or script shortcut and open Advanced to set arguments and environment variables.";
