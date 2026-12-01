@@ -40,11 +40,21 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(SettingsPage.allCases) { page in
                     Button { selectedPage = page; statusMessage = nil } label: {
-                        Label(L10n.tr(page.rawValue), systemImage: page.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(9)
-                            .contentShape(Rectangle())
-                            .background(selectedPage == page ? Color.accentColor.opacity(0.16) : .clear,
-                                        in: RoundedRectangle(cornerRadius: 8))
+                        HStack(alignment: .center, spacing: 6) {
+                            Image(systemName: page.symbol)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 16, height: 16)
+                                .frame(width: 20)
+                                .accessibilityHidden(true)
+                            Text(L10n.tr(page.rawValue))
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(9)
+                        .contentShape(Rectangle())
+                        .background(selectedPage == page ? Color.accentColor.opacity(0.16) : .clear,
+                                    in: RoundedRectangle(cornerRadius: 8))
                     }.buttonStyle(.plain)
                 }
                 Spacer()

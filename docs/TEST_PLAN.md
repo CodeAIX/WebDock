@@ -48,7 +48,8 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
   remaining values. Insert a mix of environment presets with and without values and verify that names,
   values, warnings and remove buttons stay aligned. In Launcher, check same-name captions and icons at each density.
 - Unsaved draft preservation and repeated-command protection in Launcher, Library and Settings.
-- Entire Settings sidebar row, including blank padding, responds to mouse clicks.
+- Settings sidebar icons are centered and labels start in the same column. Entire rows, including
+  blank padding, respond to mouse clicks.
 - Global shortcut from another foreground app; custom recording, conflict, cancellation, reset,
   disabled state, real restart retention and existing modal-sheet behavior.
 - Follow System/Chinese/English, live content update and native menus after restart.
