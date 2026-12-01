@@ -15,7 +15,6 @@
 "Account access required" = "Account access required";
 "Account mapping is resolved separately on each Mac." = "Account mapping is resolved separately on each Mac.";
 "Actions" = "Actions";
-"All Shortcuts" = "All Shortcuts";
 "App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs." = "App content changes immediately. Restart WebDock to fully update macOS menus and system dialogs.";
 "Appearance" = "Appearance";
 "Authorize" = "Authorize";
@@ -287,11 +286,7 @@
 "This app is already running. Quit it, then open this shortcut to apply its launch settings." = "This app is already running. Quit it, then open this shortcut to apply its launch settings.";
 "macOS could not launch the application." = "macOS could not launch the application.";
 "The local launch library could not be read. Check LocalLaunches.json before editing." = "The local launch library could not be read. Check LocalLaunches.json before editing.";
-"Local App" = "Local App";
-"New Local App" = "New Local App";
-"Edit Local App" = "Edit Local App";
 "No application selected" = "No application selected";
-"Choose App…" = "Choose App…";
 "Proxy Preset" = "Proxy Preset";
 "Proxy Presets" = "Proxy Presets";
 "Missing preset" = "Missing preset";
@@ -334,9 +329,6 @@
 "Edit Script" = "Edit Script";
 "No script selected" = "No script selected";
 "Choose Script…" = "Choose Script…";
-"Open App After Success" = "Open App After Success";
-"Missing App shortcut" = "Missing App shortcut";
-"The App uses the launch settings from its own shortcut." = "The App uses the launch settings from its own shortcut.";
 "Interpreter Path" = "Interpreter Path";
 "Choose Interpreter…" = "Choose Interpreter…";
 "Script’s folder" = "Script’s folder";
@@ -359,11 +351,20 @@
 "Script Runtime" = "Script Runtime";
 "Working Directory" = "Working Directory";
 "Websites" = "Websites";
-"Local Apps" = "Local Apps";
 "Scripts" = "Scripts";
-"Search local apps" = "Search local apps";
 "Search scripts" = "Search scripts";
 "Click + → Website to add a website." = "Click + → Website to add a website.";
-"Click + → Local App to add an app." = "Click + → Local App to add an app.";
 "Click + → Script to add a script." = "Click + → Script to add a script.";
 "Use a website’s shortcut menu to move it to this group." = "Use a website’s shortcut menu to move it to this group.";
+
+/* Launcher labels and application editor */
+"All" = "All";
+"Applications" = "Applications";
+"Edit Application" = "Edit Application";
+"New Application" = "New Application";
+"Choose Application…" = "Choose Application…";
+"Search applications" = "Search applications";
+"Click + → Application to add an application." = "Click + → Application to add an application.";
+"Open Application After Success" = "Open Application After Success";
+"Missing application shortcut" = "Missing application shortcut";
+"The application uses the launch settings from its own shortcut." = "The application uses the launch settings from its own shortcut.";

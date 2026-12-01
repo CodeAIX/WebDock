@@ -85,7 +85,7 @@ struct ManagerView: View {
                     )
                 }.padding(.horizontal, 12).padding(.top, 12)
                 Picker(L10n.tr("Group"), selection: $groupFilter) {
-                    Text(L10n.tr("All Shortcuts")).tag(nil as UUID?)
+                    Text(L10n.tr("All")).tag(nil as UUID?)
                     ForEach(dataStore.activeGroups) { Text($0.name).tag(Optional($0.id)) }
                 }.padding(.horizontal, 12)
             List(selection: Binding(get: { selectedID }, set: requestSelection)) {

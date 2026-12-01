@@ -24,4 +24,19 @@ final class LauncherScopeTests: XCTestCase {
         XCTAssertEqual(items.filter(LauncherScope.websites.includes).map(\.id), [assigned.id, unassigned.id])
         XCTAssertTrue(items.filter(LauncherScope.group(UUID()).includes).isEmpty)
     }
+
+    func testSameNamedWebsiteShortcutsShowTheirAccountAndBrowser() {
+        let first = WebShortcut(displayName: "Google", normalizedURLString: "https://www.google.com/",
+                                targetAccountEmail: "work@example.com")
+        let second = WebShortcut(displayName: "google", normalizedURLString: "https://www.google.com/")
+        XCTAssertEqual(LauncherItem.website(first).nameKey, LauncherItem.website(second).nameKey)
+        XCTAssertEqual(first.launcherSubtitle(browser: "Google Chrome", disambiguate: true, showDomain: false),
+                       "work · Chrome")
+        XCTAssertEqual(second.launcherSubtitle(browser: "Safari", disambiguate: true, showDomain: false),
+                       "Safari · google.com")
+        XCTAssertEqual(first.launcherSubtitle(browser: "Microsoft Edge", disambiguate: true, showDomain: true),
+                       "Edge · google.com")
+        XCTAssertEqual(first.launcherSubtitle(browser: "Google Chrome", disambiguate: false, showDomain: false),
+                       "work")
+    }
 }

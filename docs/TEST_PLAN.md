@@ -20,7 +20,8 @@
   decisions for fresh, existing and independently managed processes, including across WebDock restarts.
 - Actual script processes verify argument and environment values, working directory, exit code,
   bounded stdout/stderr, missing App references, and App launch only after successful exit.
-- Launcher category filtering and website group membership with a mixed library.
+- Launcher category filtering, same-name shortcut captions and website group membership with a mixed library.
+- Late argument/environment text-field reads and writes after deleting a row, including the final row.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
@@ -37,10 +38,12 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
 
 - Launch, Dock toggle/reopen, near-Dock placement and default icon on supported macOS versions.
 - Search, groups, keyboard navigation, context actions, create/edit/duplicate/delete/reorder and restart.
-- Switch between All Shortcuts, each category and a website group. Check search follows the selected
+- Switch between All, each category and a website group. Check search follows the selected
   view, and click the blank padding of sidebar rows.
 - In both local editors, switch Basic → Advanced → Basic with unsaved input, add/remove arguments
   and environment variables, and check aligned controls and fixed footer in light and dark mode.
+- In both editors, remove a row with an active text field, including the final row, and check
+  remaining values. In Launcher, check same-name captions, hover details and icon surfaces at each density.
 - Unsaved draft preservation and repeated-command protection in Launcher, Library and Settings.
 - Entire Settings sidebar row, including blank padding, responds to mouse clicks.
 - Global shortcut from another foreground app; custom recording, conflict, cancellation, reset,

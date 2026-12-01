@@ -6,10 +6,11 @@ Native Swift/SwiftUI/AppKit macOS application, macOS 13.0+, Intel and Apple Sili
 One Dock entry opens a floating Launcher. Library provides persistent editing; Settings has
 General, Browsers & Accounts, Sync, Backup & Restore, Appearance and Privacy pages.
 
-Launcher’s Library sidebar filters All Shortcuts, Websites, Local Apps, Scripts and individual
-website groups. Search applies within the selected view. Launcher supports website icons,
-browser/warning badges, keyboard navigation, contextual actions and website drag ordering in
-unfiltered All Shortcuts.
+Launcher’s Library sidebar filters All, Websites, Applications, Scripts and individual website
+groups. Search applies within the selected view. Websites, applications and scripts use the same
+icon surface at each grid density. Same-named website tiles show the selected subtitle (account
+or domain) with the browser and provide full details on hover. Launcher supports browser and
+warning badges, keyboard navigation, contextual actions and website drag ordering in unfiltered All.
 Clicking the Dock entry toggles Launcher; activation is deferred until the app is active.
 
 ## Website rules
@@ -38,7 +39,7 @@ The URL, browser family and optional email are portable intent. Local applicatio
 Chromium launching uses transient URL/CrProfile routing files opened explicitly with that browser.
 These runtime files are never portable data.
 
-## Local App shortcuts
+## Application shortcuts
 
 Use the + menu in Launcher or Library to select a local .app. A shortcut can pass individual
 arguments, environment variables or a reusable proxy preset using environment variables or
@@ -60,7 +61,7 @@ directory is the script’s folder. Basic contains the script, name, optional fo
 preset. Advanced contains the interpreter, working directory, arguments and environment
 variables. Script proxy presets are applied through environment variables.
 
-A script can run alone or open a saved Local App shortcut upon successful exit (code 0). The App
+A script can run alone or open a saved application shortcut upon successful exit (code 0). The App
 uses its own launch settings. Both actions start on a user click. Last Run shows the exit status and
 the latest 32 KiB of combined script output during the WebDock session.
 

@@ -25,45 +25,50 @@ struct ShortcutTileView: View {
     let shortcut: WebShortcut
     let resolution: ShortcutResolution
     let iconService: ShortcutIconService
+    let iconSize: CGFloat
+    let disambiguate: Bool
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("WebDock.gridDensity") private var densityRaw = GridDensity.standard.rawValue
     @AppStorage("WebDock.subtitleMode") private var subtitleMode = "account"
     @AppStorage("WebDock.showBrowserBadge") private var showBrowserBadge = true
     @AppStorage("WebDock.showWarningBadge") private var showWarningBadge = true
     @State private var isHovered = false
 
     var body: some View {
+        let browser = WebsiteBrowserPresentation(shortcut: shortcut, resolution: resolution)
+        let subtitle = shortcut.launcherSubtitle(browser: browser.name, disambiguate: disambiguate,
+                                                showDomain: subtitleMode == "domain")
+        let account = resolution.profile?.accountEmail ?? shortcut.targetAccountEmail
+        let route = [browser.name, account].compactMap { $0 }.joined(separator: " · ")
+        let tooltip = [resolution.warningMessage.map(L10n.message), route, shortcut.normalizedURLString]
+            .compactMap { $0 }.joined(separator: "\n")
+
         Button(action: action) {
-          VStack(spacing: 8) {
-            WebsiteIconView(shortcut: shortcut, resolution: resolution, service: iconService,
-                            size: (GridDensity(rawValue: densityRaw) ?? .standard).iconSize,
-                            showBrowser: showBrowserBadge, showWarning: showWarningBadge)
-            Text(shortcut.displayName)
-                .font(.caption)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if subtitleMode != "hidden" {
-                Text(subtitleMode == "domain" ? URL(string: shortcut.normalizedURLString)?.host ?? "" : shortcut.displaySubtitle)
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            VStack(spacing: 8) {
+                WebsiteIconView(shortcut: shortcut, resolution: resolution, service: iconService,
+                                size: iconSize, showBrowser: showBrowserBadge, showWarning: showWarningBadge,
+                                browser: browser)
+                Text(shortcut.displayName).font(.caption).lineLimit(1).truncationMode(.tail)
+                if subtitleMode != "hidden" {
+                    Text(subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        .minimumScaleFactor(disambiguate ? 0.85 : 1)
+                }
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(isHovered ? Color.primary.opacity(0.06) : .clear,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .background(
-            isHovered ? Color.primary.opacity(0.06) : Color.clear,
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-        )
-        .contentShape(Rectangle())
-          }
         .buttonStyle(.plain)
         .scaleEffect(isHovered && !reduceMotion ? 1.025 : 1)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHovered)
         .onHover { isHovered = $0 }
-        .help(resolution.warningMessage.map(L10n.message) ?? shortcut.normalizedURLString)
+        .help(tooltip)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(L10n.tr("%@, %@, account %@", shortcut.displayName, resolution.summary, shortcut.accountDisplayUsername ?? L10n.tr("default")))
+        .accessibilityLabel(L10n.tr("%@, %@, account %@", shortcut.displayName, resolution.summary,
+                                      shortcut.accountDisplayUsername ?? L10n.tr("default")))
         .accessibilityHint(resolution.warningMessage.map(L10n.message) ?? L10n.tr("Open website"))
         .accessibilityAddTraits(.isButton)
     }
@@ -89,6 +94,11 @@ enum LauncherItem: Identifiable {
         case .script(let shortcut): shortcut.name
         }
     }
+
+    var nameKey: String {
+        name.folding(options: .caseInsensitive, locale: .current)
+    }
+
 }
 
 enum LauncherScope: Hashable {
@@ -223,11 +233,15 @@ struct LauncherView: View {
         _scriptLauncher = ObservedObject(wrappedValue: environment.localScriptLauncher)
     }
 
-    private var items: [LauncherItem] {
+    private var libraryItems: [LauncherItem] {
         let websites = dataStore.activeShortcuts.map(LauncherItem.website)
         let apps = localLaunchStore.apps.map(LauncherItem.app)
         let scripts = localLaunchStore.scripts.map(LauncherItem.script)
-        let scoped = (websites + apps + scripts).filter(scope.includes)
+        return websites + apps + scripts
+    }
+
+    private var items: [LauncherItem] {
+        let scoped = libraryItems.filter(scope.includes)
         guard !searchText.isEmpty else { return scoped }
         return scoped.filter { item in
             if item.name.localizedCaseInsensitiveContains(searchText) { return true }
@@ -252,7 +266,7 @@ struct LauncherView: View {
     private var searchPlaceholder: String {
         switch scope {
         case .websites: L10n.tr("Search websites")
-        case .apps: L10n.tr("Search local apps")
+        case .apps: L10n.tr("Search applications")
         case .scripts: L10n.tr("Search scripts")
         default: L10n.tr("Search shortcuts")
         }
@@ -263,7 +277,7 @@ struct LauncherView: View {
         switch scope {
         case .all: return L10n.tr("Click + to create a shortcut.")
         case .websites: return L10n.tr("Click + → Website to add a website.")
-        case .apps: return L10n.tr("Click + → Local App to add an app.")
+        case .apps: return L10n.tr("Click + → Application to add an application.")
         case .scripts: return L10n.tr("Click + → Script to add a script.")
         case .group: return L10n.tr("Use a website’s shortcut menu to move it to this group.")
         }
@@ -330,9 +344,9 @@ struct LauncherView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.tr("Library")).font(.caption).foregroundStyle(.secondary).padding(8)
-                sidebarRow(L10n.tr("All Shortcuts"), for: .all)
+                sidebarRow(L10n.tr("All"), for: .all)
                 sidebarRow(L10n.tr("Websites"), for: .websites)
-                sidebarRow(L10n.tr("Local Apps"), for: .apps)
+                sidebarRow(L10n.tr("Applications"), for: .apps)
                 sidebarRow(L10n.tr("Scripts"), for: .scripts)
                 if !dataStore.activeGroups.isEmpty {
                     Text(L10n.tr("Groups")).font(.caption).foregroundStyle(.secondary).padding(8)
@@ -464,6 +478,7 @@ struct LauncherView: View {
                 message: emptyMessage
             )
         } else {
+            let names = Dictionary(grouping: libraryItems, by: \.nameKey)
             GeometryReader { geometry in
                 let density = GridDensity(rawValue: densityRaw) ?? .standard
                 let columnCount = max(1, Int((geometry.size.width + 12) / (density.minimumWidth + 12)))
@@ -471,7 +486,7 @@ struct LauncherView: View {
                     ScrollView {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount), spacing: 16) {
                             ForEach(items) { item in
-                                tile(item, iconSize: density.iconSize)
+                                tile(item, iconSize: density.iconSize, disambiguate: (names[item.nameKey]?.count ?? 0) > 1)
                                     .id(item.id)
                                     .focusable()
                                     .focused($focusedShortcutID, equals: item.id)
@@ -488,12 +503,12 @@ struct LauncherView: View {
         }
     }
 
-    @ViewBuilder private func tile(_ item: LauncherItem, iconSize: CGFloat) -> some View {
+    @ViewBuilder private func tile(_ item: LauncherItem, iconSize: CGFloat, disambiguate: Bool) -> some View {
         switch item {
         case .website(let shortcut):
             ShortcutTileView(shortcut: shortcut,
                 resolution: environment.deviceBindingResolver.resolution(for: shortcut),
-                iconService: environment.iconService
+                iconService: environment.iconService, iconSize: iconSize, disambiguate: disambiguate
             ) { launch(shortcut) }
             .contextMenu { shortcutMenu(shortcut) }
             .onDrag {
@@ -510,8 +525,13 @@ struct LauncherView: View {
                 targetID: shortcut.id, canReorder: canReorder,
                 dragState: dragState, performMove: moveShortcut))
         case .app(let shortcut):
-            LocalLaunchTile(name: shortcut.name, subtitle: L10n.tr("Local App")) {
-                LocalAppIcon(shortcut: shortcut, size: iconSize)
+            let preset = localLaunchStore.proxies.first { $0.id == shortcut.proxyPresetID }?.name
+            let route = [shortcut.appName, preset].compactMap { $0 }.joined(separator: " · ")
+            LocalLaunchTile(name: shortcut.name, subtitle: disambiguate ? route : L10n.tr("Application"),
+                            details: [shortcut.name, route, shortcut.appPath].joined(separator: "\n")) {
+                LauncherIconSurface(size: iconSize) {
+                    LocalAppIcon(shortcut: shortcut, size: iconSize)
+                }
             } action: {
                 open(item)
             }
@@ -527,9 +547,11 @@ struct LauncherView: View {
             }
         case .script(let shortcut):
             let isRunning = scriptLauncher.runs[shortcut.id]?.isRunning == true
-            LocalLaunchTile(name: shortcut.name,
-                            subtitle: isRunning ? L10n.tr("Running script…") : L10n.tr("Script")) {
-                ScriptShortcutIcon(size: iconSize)
+            let subtitle = isRunning ? L10n.tr("Running script…") : (disambiguate ? shortcut.fileName : L10n.tr("Script"))
+            LocalLaunchTile(name: shortcut.name, subtitle: subtitle, details: shortcut.name + "\n" + shortcut.scriptPath) {
+                LauncherIconSurface(size: iconSize) {
+                    ScriptShortcutIcon(size: iconSize * 0.54)
+                }
             } action: {
                 open(item)
             }
@@ -654,6 +676,7 @@ private struct LauncherSettingsButton: View {
 private struct LocalLaunchTile<Icon: View>: View {
     let name: String
     let subtitle: String
+    let details: String
     @ViewBuilder let icon: () -> Icon
     let action: () -> Void
 
@@ -680,7 +703,7 @@ private struct LocalLaunchTile<Icon: View>: View {
         .scaleEffect(isHovered && !reduceMotion ? 1.025 : 1)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHovered)
         .onHover { isHovered = $0 }
-        .help(name)
+        .help(details)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(name)
         .accessibilityHint(subtitle)

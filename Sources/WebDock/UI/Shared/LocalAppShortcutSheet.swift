@@ -10,7 +10,7 @@ struct NewLaunchItemMenu: View {
     var body: some View {
         Menu {
             Button(action: newWebsite) { Label(L10n.tr("Website"), systemImage: "globe") }
-            Button(action: newApp) { Label(L10n.tr("Local App"), systemImage: "app") }
+            Button(action: newApp) { Label(L10n.tr("Application"), systemImage: "app") }
             Button(action: newScript) { Label(L10n.tr("Script"), systemImage: "terminal") }
         } label: {
             Image(systemName: "plus")
@@ -28,6 +28,7 @@ struct LocalAppShortcutSheet: View {
     let launcher: LocalAppLauncher
     let onSaved: (LocalAppShortcut) -> Void
     @State private var draft: LocalAppShortcut
+    @State private var arguments: [LaunchArgumentDraft]
     @State private var showAdvanced = false
     @State private var showProxies = false
     @State private var errorMessage: String?
@@ -38,13 +39,14 @@ struct LocalAppShortcutSheet: View {
         self.launcher = launcher
         self.onSaved = onSaved
         _draft = State(initialValue: draft)
+        _arguments = State(initialValue: draft.arguments.map { LaunchArgumentDraft(value: $0) })
     }
 
     private var isEditing: Bool { store.apps.contains { $0.id == draft.id } }
 
     var body: some View {
         LocalLaunchEditor(
-            title: isEditing ? L10n.tr("Edit Local App") : L10n.tr("New Local App"),
+            title: isEditing ? L10n.tr("Edit Application") : L10n.tr("New Application"),
             isEditing: isEditing, canSave: !draft.appPath.isEmpty,
             showAdvanced: $showAdvanced, save: save
         ) {
@@ -52,7 +54,7 @@ struct LocalAppShortcutSheet: View {
                 LaunchFileRow(
                     title: L10n.tr("Application"), path: draft.appPath,
                     placeholder: L10n.tr("No application selected"),
-                    button: L10n.tr("Choose App…"), choose: chooseApp
+                    button: L10n.tr("Choose Application…"), choose: chooseApp
                 )
                 TextField(L10n.tr("Name"), text: $draft.name)
             }
@@ -73,7 +75,7 @@ struct LocalAppShortcutSheet: View {
                 Text(L10n.tr("Choose this for apps that support multiple instances. WebDock gives supported Chromium browsers a separate data folder."))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            LaunchArgumentFields(arguments: $draft.arguments)
+            LaunchArgumentFields(arguments: $arguments)
             LaunchEnvironmentFields(entries: $draft.environment)
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
@@ -103,6 +105,7 @@ struct LocalAppShortcutSheet: View {
     private func save() {
         do {
             draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            draft.arguments = arguments.map(\.value)
             _ = try launcher.request(for: draft, presets: store.proxies)
             try store.save(draft)
             onSaved(draft)
@@ -174,27 +177,49 @@ struct LaunchFileRow: View {
     }
 }
 
+struct LaunchArgumentDraft: Identifiable {
+    let id = UUID()
+    var value = ""
+}
+
+extension Binding {
+    /// AppKit may deliver a text-field update after its row has been removed.
+    func launchField<Row: Identifiable>(
+        _ row: Row,
+        _ keyPath: WritableKeyPath<Row, String>
+    ) -> Binding<String> where Value == [Row] {
+        Binding<String> {
+            wrappedValue.first { $0.id == row.id }?[keyPath: keyPath] ?? row[keyPath: keyPath]
+        } set: { value in
+            var rows = wrappedValue
+            guard let index = rows.firstIndex(where: { $0.id == row.id }) else { return }
+            rows[index][keyPath: keyPath] = value
+            wrappedValue = rows
+        }
+    }
+}
+
 struct LaunchArgumentFields: View {
-    @Binding var arguments: [String]
+    @Binding var arguments: [LaunchArgumentDraft]
 
     var body: some View {
         Section {
             HStack {
                 Text(L10n.tr("Launch Arguments")).fontWeight(.semibold)
                 Spacer()
-                Button { arguments.append("") } label: {
+                Button { arguments.append(LaunchArgumentDraft()) } label: {
                     Label(L10n.tr("Add Argument"), systemImage: "plus")
                 }
             }
-            ForEach(arguments.indices, id: \.self) { index in
+            ForEach(Array(arguments.enumerated()), id: \.element.id) { index, row in
                 LabeledContent(L10n.tr("Argument %ld", index + 1)) {
                     HStack(spacing: 8) {
-                        TextField(L10n.tr("Argument %ld", index + 1), text: $arguments[index])
+                        TextField(L10n.tr("Argument %ld", index + 1), text: $arguments.launchField(row, \.value))
                             .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .accessibilityLabel(L10n.tr("Argument %ld", index + 1))
                         Button {
-                            arguments.remove(at: index)
+                            arguments.removeAll { $0.id == row.id }
                         } label: {
                             Image(systemName: "minus.circle")
                         }
@@ -219,12 +244,12 @@ struct LaunchEnvironmentFields: View {
                     Label(L10n.tr("Add Variable"), systemImage: "plus")
                 }
             }
-            ForEach($entries) { $entry in
+            ForEach(entries) { entry in
                 HStack(spacing: 8) {
-                    TextField(L10n.tr("Variable Name"), text: $entry.name)
+                    TextField(L10n.tr("Variable Name"), text: $entries.launchField(entry, \.name))
                         .accessibilityLabel(L10n.tr("Variable Name"))
                         .frame(maxWidth: 160)
-                    TextField(L10n.tr("Value"), text: $entry.value)
+                    TextField(L10n.tr("Value"), text: $entries.launchField(entry, \.value))
                         .accessibilityLabel(L10n.tr("Value"))
                     Button {
                         entries.removeAll { $0.id == entry.id }

@@ -8,6 +8,7 @@ struct LocalScriptShortcutSheet: View {
     private let launcher: LocalScriptLauncher
     private let onSaved: (LocalScriptShortcut) -> Void
     @State private var draft: LocalScriptShortcut
+    @State private var arguments: [LaunchArgumentDraft]
     @State private var showAdvanced = false
     @State private var showProxies = false
     @State private var errorMessage: String?
@@ -18,6 +19,7 @@ struct LocalScriptShortcutSheet: View {
         self.launcher = launcher
         self.onSaved = onSaved
         _draft = State(initialValue: draft)
+        _arguments = State(initialValue: draft.arguments.map { LaunchArgumentDraft(value: $0) })
     }
 
     private var isEditing: Bool { store.scripts.contains { $0.id == draft.id } }
@@ -39,15 +41,15 @@ struct LocalScriptShortcutSheet: View {
                     }
                 }
                 TextField(L10n.tr("Name"), text: $draft.name)
-                Picker(L10n.tr("Open App After Success"), selection: $draft.appAfterSuccessID) {
+                Picker(L10n.tr("Open Application After Success"), selection: $draft.appAfterSuccessID) {
                     Text(L10n.tr("None")).tag(nil as UUID?)
                     ForEach(store.apps) { app in Text(app.name).tag(Optional(app.id)) }
                     if let id = draft.appAfterSuccessID, !store.apps.contains(where: { $0.id == id }) {
-                        Text(L10n.tr("Missing App shortcut")).tag(Optional(id))
+                        Text(L10n.tr("Missing application shortcut")).tag(Optional(id))
                     }
                 }
                 if draft.appAfterSuccessID != nil {
-                    Text(L10n.tr("The App uses the launch settings from its own shortcut."))
+                    Text(L10n.tr("The application uses the launch settings from its own shortcut."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -82,7 +84,7 @@ struct LocalScriptShortcutSheet: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            LaunchArgumentFields(arguments: $draft.arguments)
+            LaunchArgumentFields(arguments: $arguments)
             LaunchEnvironmentFields(entries: $draft.environment)
         }
         .sheet(isPresented: $showProxies) { LocalProxyPresetsSheet(store: store) }
@@ -109,6 +111,7 @@ struct LocalScriptShortcutSheet: View {
     private func save() {
         do {
             draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            draft.arguments = arguments.map(\.value)
             _ = try launcher.makeProcess(for: draft, presets: store.proxies)
             if let id = draft.appAfterSuccessID, !store.apps.contains(where: { $0.id == id }) {
                 throw LocalScriptError.missingApp
