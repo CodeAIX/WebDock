@@ -116,7 +116,8 @@ private struct LaunchLocalePresetForm: View {
     }
 
     private var presetMenu: some View {
-        Menu {
+        let referenceDate = Date()
+        return Menu {
             presetButton(.system)
             presetButton(.utc)
             presetButton(.custom)
@@ -127,8 +128,8 @@ private struct LaunchLocalePresetForm: View {
                         $0.title(in: L10n.locale).localizedStandardCompare($1.title(in: L10n.locale)) == .orderedAscending
                     }) { territory in
                         Menu(territory.title(in: L10n.locale)) {
-                            ForEach(territory.cities.sorted {
-                                L10n.tr($0.title).localizedStandardCompare(L10n.tr($1.title)) == .orderedAscending
+                            ForEach(territory.citiesByLocalTime(at: referenceDate, locale: L10n.locale) {
+                                L10n.tr($0.title)
                             }) { preset in
                                 presetButton(.city(preset))
                             }

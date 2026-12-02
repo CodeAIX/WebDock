@@ -35,6 +35,18 @@ struct LaunchLocaleTerritory: Identifiable {
     func title(in locale: Locale) -> String {
         locale.localizedString(forRegionCode: code) ?? code
     }
+
+    func citiesByLocalTime(at date: Date, locale: Locale,
+                           localizedTitle: (LaunchLocalePreset) -> String) -> [LaunchLocalePreset] {
+        cities.map { city in
+            let offset = TimeZone(identifier: city.timeZone)?.secondsFromGMT(for: date) ?? 0
+            return (city: city, offset: offset, title: localizedTitle(city))
+        }.sorted { lhs, rhs in
+            if lhs.offset != rhs.offset { return lhs.offset < rhs.offset }
+            let order = lhs.title.compare(rhs.title, options: [.caseInsensitive, .diacriticInsensitive], locale: locale)
+            return order == .orderedSame ? lhs.city.id < rhs.city.id : order == .orderedAscending
+        }.map(\.city)
+    }
 }
 
 struct LaunchLocaleContinent: Identifiable {
@@ -113,6 +125,7 @@ enum LaunchLocalePresetCatalog {
                 .init(title: "New York", timeZone: "America/New_York", language: "en-US", region: "en_US"),
                 .init(title: "Los Angeles", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
                 .init(title: "San Francisco", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
+                .init(title: "San Jose", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
                 .init(title: "Seattle", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
                 .init(title: "Chicago", timeZone: "America/Chicago", language: "en-US", region: "en_US"),
                 .init(title: "Dallas", timeZone: "America/Chicago", language: "en-US", region: "en_US"),

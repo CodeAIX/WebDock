@@ -78,7 +78,9 @@ directory and proxy settings hide conflicting choices.
 ## Language and time zone presets
 
 Choose a preset on the Basic tab of an application or script shortcut. The city menu groups
-templates by continent and country or region. UTC and custom values are also available.
+templates by continent and country or region. Each country or region lists cities from earliest
+to latest local time at the same instant, including current daylight saving offsets. Cities at
+the same local time sort by their displayed names. UTC and custom values are also available.
 Applications can use `TZ` and the macOS `-AppleLanguages` and `-AppleLocale` arguments. Scripts
 use `TZ` and use `LANG` when the city’s POSIX locale is available on this Mac.
 The preview preserves existing fields unless their replacement is selected. Follow System allows

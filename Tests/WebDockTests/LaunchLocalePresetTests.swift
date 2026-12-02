@@ -41,6 +41,31 @@ final class LaunchLocalePresetTests: XCTestCase {
         XCTAssertEqual(values.locale, "")
     }
 
+    func testUnitedStatesCitiesSortByLocalTimeAndName() throws {
+        let usa = try XCTUnwrap(LaunchLocalePresetCatalog.continents.flatMap(\.territories).first { $0.code == "US" })
+        let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-02T12:00:00Z"))
+        let ordered = usa.citiesByLocalTime(at: date, locale: Locale(identifier: "en_US"), localizedTitle: \.title)
+        let sample = ordered.filter { ["Los Angeles", "San Jose", "Chicago", "New York"].contains($0.title) }
+        XCTAssertEqual(sample.map(\.title), ["Los Angeles", "San Jose", "Chicago", "New York"])
+        let sanJose = try XCTUnwrap(sample.first { $0.title == "San Jose" })
+        let losAngeles = try XCTUnwrap(sample.first { $0.title == "Los Angeles" })
+        XCTAssertEqual(sanJose.timeZone, losAngeles.timeZone)
+        XCTAssertEqual(sanJose.language, losAngeles.language)
+        XCTAssertEqual(sanJose.region, losAngeles.region)
+    }
+
+    func testLocalTimeSortUsesDaylightSavingOffsetAtReferenceDate() throws {
+        let denver = LaunchLocalePreset(title: "Denver", timeZone: "America/Denver", language: "en-US", region: "en_US")
+        let phoenix = LaunchLocalePreset(title: "Phoenix", timeZone: "America/Phoenix", language: "en-US", region: "en_US")
+        let usa = LaunchLocaleTerritory(code: "US", cities: [phoenix, denver])
+        let formatter = ISO8601DateFormatter()
+        let winter = try XCTUnwrap(formatter.date(from: "2026-01-15T12:00:00Z"))
+        let summer = try XCTUnwrap(formatter.date(from: "2026-07-15T12:00:00Z"))
+        let locale = Locale(identifier: "en_US")
+        XCTAssertEqual(usa.citiesByLocalTime(at: winter, locale: locale, localizedTitle: \.title), [denver, phoenix])
+        XCTAssertEqual(usa.citiesByLocalTime(at: summer, locale: locale, localizedTitle: \.title), [phoenix, denver])
+    }
+
     func testPreviewPreservesManualValuesAndAddsOnlyMissingSettings() {
         var arguments = ["-AppleLanguages", "(en)", "--", "-AppleLocale", "ja_JP"].map { LaunchArgumentDraft(value: $0) }
         let zone = LaunchEnvironmentValue(name: "TZ", value: "UTC")

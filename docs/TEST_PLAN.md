@@ -26,7 +26,8 @@
   updates and exclusion of options already supplied by managed Chromium/proxy settings.
 - Language and time zone preset validation, target-specific values, preservation of existing
   overrides and positional arguments, confirmed replacement and selective Follow System reset.
-  Check continent and territory grouping and a city with an unavailable POSIX locale.
+  Check continent and territory grouping, local-time ordering in both seasons, and a city with
+  an unavailable POSIX locale.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
