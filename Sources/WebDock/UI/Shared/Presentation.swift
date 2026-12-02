@@ -26,6 +26,21 @@ extension WebShortcut {
     var displaySubtitle: String {
         accountDisplayUsername ?? URL(string: normalizedURLString)?.host ?? normalizedURLString
     }
+
+    func launcherSubtitle(browser: String, disambiguate: Bool, showDomain: Bool) -> String {
+        let host = URL(string: normalizedURLString)?.host ?? normalizedURLString
+        guard disambiguate else { return showDomain ? host : displaySubtitle }
+        let browserLabel = browser
+            .replacingOccurrences(of: "Google Chrome", with: "Chrome")
+            .replacingOccurrences(of: "Microsoft Edge", with: "Edge")
+            .replacingOccurrences(of: "Brave Browser", with: "Brave")
+        if !showDomain, let account = accountDisplayUsername {
+            return "\(account) · \(browserLabel)"
+        }
+        let domainLabel = host.lowercased().hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        return "\(browserLabel) · \(domainLabel)"
+    }
+
 }
 
 /// One account control; a manually entered email remains available for another Mac's account.

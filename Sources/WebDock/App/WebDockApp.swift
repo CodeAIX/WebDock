@@ -35,7 +35,7 @@ private struct SettingsRootView: View {
             if let environment = registry.environment {
                 SettingsView(environment: environment)
             } else {
-                ProgressView(L10n.tr("Loading WebDock…"))
+                ProgressView(L10n.tr("Loading QuickDock…"))
                     .frame(width: 420, height: 220)
             }
         }

@@ -11,6 +11,9 @@ final class AppEnvironment {
     let iconService: ShortcutIconService
     let appIconService: AppIconService
     let globalHotKey: GlobalHotKeyService
+    let localLaunchStore: LocalLaunchStore
+    let localAppLauncher: LocalAppLauncher
+    let localScriptLauncher: LocalScriptLauncher
     let shortcutLauncher: ShortcutLauncher
     let shortcutStore: ShortcutStore
     let shortcutCreationService: ShortcutCreationService
@@ -22,6 +25,9 @@ final class AppEnvironment {
         self.isValidation = isValidation
         globalHotKey = GlobalHotKeyService(enabledByDefault: !isValidation)
         runtimeStorage = try RuntimeStorage(rootURL: rootURL)
+        localLaunchStore = LocalLaunchStore(rootURL: runtimeStorage.rootURL)
+        localAppLauncher = LocalAppLauncher(rootURL: runtimeStorage.rootURL)
+        localScriptLauncher = LocalScriptLauncher(appLauncher: localAppLauncher)
         appIconService = AppIconService(rootURL: runtimeStorage.rootURL)
         dataStore = try WebDockDataStore(rootURL: runtimeStorage.rootURL)
         backupService = try BackupService(dataStore: dataStore, automaticBackupsEnabled: !isValidation)

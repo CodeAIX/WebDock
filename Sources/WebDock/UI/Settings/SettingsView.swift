@@ -40,11 +40,21 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(SettingsPage.allCases) { page in
                     Button { selectedPage = page; statusMessage = nil } label: {
-                        Label(L10n.tr(page.rawValue), systemImage: page.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(9)
-                            .contentShape(Rectangle())
-                            .background(selectedPage == page ? Color.accentColor.opacity(0.16) : .clear,
-                                        in: RoundedRectangle(cornerRadius: 8))
+                        HStack(alignment: .center, spacing: 6) {
+                            Image(systemName: page.symbol)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 16, height: 16)
+                                .frame(width: 20)
+                                .accessibilityHidden(true)
+                            Text(L10n.tr(page.rawValue))
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(9)
+                        .contentShape(Rectangle())
+                        .background(selectedPage == page ? Color.accentColor.opacity(0.16) : .clear,
+                                    in: RoundedRectangle(cornerRadius: 8))
                     }.buttonStyle(.plain)
                 }
                 Spacer()
@@ -60,7 +70,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(width: 780, height: 600)
-        .background(LocalizedWindowTitle(title: L10n.tr("WebDock Settings")).frame(width: 0, height: 0))
+        .background(LocalizedWindowTitle(title: L10n.tr("QuickDock Settings")).frame(width: 0, height: 0))
         .onAppear {
             if SyncProviderKind(rawValue: providerRaw) == nil {
                 providerRaw = SyncProviderKind.off.rawValue
@@ -73,7 +83,7 @@ struct SettingsView: View {
             NotificationCenter.default.post(name: .webDockSyncPreferenceChanged, object: nil)
         }
         .confirmationDialog(
-            L10n.tr("Restore WebDock Backup"),
+            L10n.tr("Restore QuickDock Backup"),
             isPresented: $showRestoreOptions,
             titleVisibility: .visible
         ) {
@@ -90,7 +100,7 @@ struct SettingsView: View {
             Text(L10n.tr("A safety backup is created first. Replace swaps the current library; Merge combines both libraries using the latest edits. Browser accounts are matched on this Mac."))
         }
         .alert(
-            "WebDock",
+            "QuickDock",
             isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }
@@ -113,7 +123,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
         case .browsers:
-            Section(L10n.tr("Browsers & Accounts")) {
+            Section(L10n.tr("Browser Access")) {
                 if profileBrowsers.isEmpty {
                     Text(L10n.tr("No supported Chromium-family browsers are currently installed."))
                         .foregroundStyle(.secondary)
@@ -143,16 +153,16 @@ struct SettingsView: View {
                     }
                 }
 
-                Text(L10n.tr("macOS owns the Files & Folders permission. WebDock can trigger the access request but cannot enable the system switch for you."))
+                Text(L10n.tr("macOS owns the Files & Folders permission. QuickDock can trigger the access request but cannot enable the system switch for you."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(L10n.tr("After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep WebDock in Applications, and retry here."))
+                Text(L10n.tr("After replacing an ad-hoc signed build, macOS may require authorization again. Quit extra copies, keep QuickDock in Applications, and retry here."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Section(L10n.tr("Device Resolution")) {
                 Text(L10n.tr("Chromium accounts are matched between Macs by signed-in account email, never by local Profile numbers."))
-                Text(L10n.tr("If an account is missing, WebDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, WebDock falls back to the system default browser."))
+                Text(L10n.tr("If an account is missing, QuickDock opens the preferred browser with its default profile and shows a warning. If the browser is missing, QuickDock falls back to the system default browser."))
                     .foregroundStyle(.secondary)
             }
         case .sync:
@@ -174,7 +184,7 @@ struct SettingsView: View {
                             chooseSyncedFolder()
                         }
                     }
-                    Text(L10n.tr("Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. WebDock writes WebDockSync.json there."))
+                    Text(L10n.tr("Choose a folder managed by iCloud Drive, Dropbox, OneDrive, Syncthing, a NAS, or any other file-sync system. QuickDock writes WebDockSync.json there."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else if provider == .webDAV {
@@ -197,7 +207,7 @@ struct SettingsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    Text(L10n.tr("The WebDAV folder must already exist. WebDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot."))
+                    Text(L10n.tr("The WebDAV folder must already exist. QuickDock uses ETag/If-Match conflict protection and stores only the portable canonical snapshot."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -213,7 +223,7 @@ struct SettingsView: View {
                 }
             }
         case .backup:
-            Section(L10n.tr("Backup & Restore")) {
+            Section {
                 VStack(alignment: .leading, spacing: 12) {
                     Button(L10n.tr("Back Up Now")) {
                         createManualBackup()
@@ -229,7 +239,7 @@ struct SettingsView: View {
                     }
                 }
 
-                Text(L10n.tr("WebDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore."))
+                Text(L10n.tr("QuickDock automatically creates at most one local snapshot per day and keeps the newest 20 automatic snapshots. A pre-restore snapshot is created before every restore."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(L10n.tr("Portable .webdockbackup exports include URLs, browser families, account emails, groups, ordering, icons, and tombstones, but never local Profile numbers or device-only overrides."))
@@ -241,19 +251,21 @@ struct SettingsView: View {
             AppearanceSettingsView()
         case .privacy:
             Section(L10n.tr("Privacy")) {
-                Text(L10n.tr("WebDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials."))
+                Text(L10n.tr("QuickDock reads only browser profile metadata needed to match account names and emails. It does not read cookies, passwords, browsing history, or saved browser credentials."))
                     .foregroundStyle(.secondary)
                 Text(L10n.tr("Automatic website icons request public icon metadata from each website using a separate session without browser cookies or credentials. Custom website icons and account emails are included in portable backups and your selected sync destination."))
                     .foregroundStyle(.secondary)
                 Text(L10n.tr("WebDAV passwords live in macOS Keychain."))
                     .foregroundStyle(.secondary)
             }
+        case .about:
+            AboutSettingsView()
         }
     }
 
     private func chooseSyncedFolder() {
         let panel = NSOpenPanel()
-        panel.title = L10n.tr("Choose WebDock Sync Folder")
+        panel.title = L10n.tr("Choose QuickDock Sync Folder")
         panel.prompt = L10n.tr("Choose")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -294,9 +306,9 @@ struct SettingsView: View {
 
     private func exportBackup() {
         let panel = NSSavePanel()
-        panel.title = L10n.tr("Export WebDock Backup")
+        panel.title = L10n.tr("Export QuickDock Backup")
         panel.prompt = L10n.tr("Save")
-        panel.nameFieldStringValue = L10n.tr("WebDock Backup.webdockbackup")
+        panel.nameFieldStringValue = L10n.tr("QuickDock Backup.webdockbackup")
         panel.allowedContentTypes = [UTType(filenameExtension: "webdockbackup") ?? .json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
@@ -309,7 +321,7 @@ struct SettingsView: View {
 
     private func chooseBackupToRestore() {
         let panel = NSOpenPanel()
-        panel.title = L10n.tr("Restore WebDock Backup")
+        panel.title = L10n.tr("Restore QuickDock Backup")
         panel.prompt = L10n.tr("Open")
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
@@ -335,8 +347,9 @@ struct SettingsView: View {
 }
 
 private enum SettingsPage: String, CaseIterable, Identifiable {
-    case general = "General", browsers = "Browsers & Accounts", sync = "Sync"
-    case backup = "Backup & Restore", appearance = "Appearance", privacy = "Privacy"
+    case general = "General", browsers = "Accounts", sync = "Sync"
+    case backup = "Backup", appearance = "Appearance", privacy = "Privacy"
+    case about = "About"
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -346,6 +359,7 @@ private enum SettingsPage: String, CaseIterable, Identifiable {
         case .backup: "externaldrive"
         case .appearance: "paintbrush"
         case .privacy: "hand.raised"
+        case .about: "info.circle"
         }
     }
 }

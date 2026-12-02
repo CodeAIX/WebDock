@@ -4,10 +4,13 @@
 
 Native Swift/SwiftUI/AppKit macOS application, macOS 13.0+, Intel and Apple Silicon.
 One Dock entry opens a floating Launcher. Library provides persistent editing; Settings has
-General, Browsers & Accounts, Sync, Backup & Restore, Appearance and Privacy pages.
+General, Accounts, Sync, Backup, Appearance and Privacy pages.
 
-Launcher supports website/group search, group filtering, website icons, browser/warning badges,
-keyboard navigation, contextual actions and drag ordering in unfiltered All Shortcuts.
+Launcher’s Library sidebar filters All, Websites, Applications, Scripts and individual website
+groups. Search applies within the selected view. Websites, applications and scripts use the same
+icon surface at each grid density. Same-named website tiles show the selected subtitle (account
+or domain) with the browser and provide full details on hover. Launcher supports browser and
+warning badges, keyboard navigation, contextual actions and website drag ordering in unfiltered All.
 Clicking the Dock entry toggles Launcher; activation is deferred until the app is active.
 
 ## Website rules
@@ -35,6 +38,53 @@ The URL, browser family and optional email are portable intent. Local applicatio
 `Default` / `Profile N` directory names are device-local implementation details.
 Chromium launching uses transient URL/CrProfile routing files opened explicitly with that browser.
 These runtime files are never portable data.
+
+## Application shortcuts
+
+Use the + menu in Launcher or Library to select a local .app. A shortcut can pass individual
+arguments, environment variables or a reusable proxy preset using environment variables or
+Chromium arguments. Basic contains the application, name, language and time zone, and proxy. Advanced contains launch
+behavior, arguments and environment variables. The selected application must support the
+corresponding proxy mechanism.
+Proxy presets hold an endpoint and bypass hosts and are applied when a fresh process starts.
+
+With launch settings, WebDock asks the user to quit an existing app before applying different
+settings. A matching App process opened by the current WebDock session can be activated again.
+Independent instances are opt-in for apps that support them. For supported Chromium browsers,
+each independent shortcut has a local data directory and a launch record to recognize the same
+running process across WebDock restarts. Quitting the browser permits changed settings to apply.
+
+## Script shortcuts
+
+Use + → Script to select a local script. The default interpreter is /bin/zsh and the default working
+directory is the script’s folder. Basic contains the script, name, optional follow-up App, language
+and time zone, and proxy preset. Advanced contains the interpreter, working directory, arguments and environment
+variables. Script proxy presets are applied through environment variables.
+
+A script can run alone or open a saved application shortcut upon successful exit (code 0). The App
+uses its own launch settings. Both actions start on a user click. Last Run shows the exit status and
+the latest 32 KiB of combined script output during the WebDock session.
+
+## Common launch presets
+
+In an application or script editor, open Advanced and choose Common Presets next to Launch
+Arguments or Environment Variables. Search by flag, environment key, value, summary, or group.
+Known browser and editor families appear first in the application argument list. Script options
+are conventions for that script to interpret. A preset inserts editable values as ordinary
+arguments or environment variables. Fill any requested value before saving. Choosing a concrete
+value for an existing environment variable updates that row. WebDock-generated Chromium data
+directory and proxy settings hide conflicting choices.
+
+## Language and time zone presets
+
+Choose a preset on the Basic tab of an application or script shortcut. The city menu groups
+templates by continent and country or region. Each country or region lists cities from earliest
+to latest local time at the same instant, including current daylight saving offsets. Cities at
+the same local time sort by their displayed names. UTC and custom values are also available.
+Applications can use `TZ` and the macOS `-AppleLanguages` and `-AppleLocale` arguments. Scripts
+use `TZ` and use `LANG` when the city’s POSIX locale is available on this Mac.
+The preview preserves existing fields unless their replacement is selected. Follow System allows
+removing selected overrides. Applied values stay with the shortcut in the existing local store.
 
 ## Global Launcher shortcut
 
@@ -66,6 +116,8 @@ most 16 MiB; it is copied atomically to local Appearance/CustomAppIcon.icns.
 
 Codable JSON under Application Support/WebDock, with atomic writes:
 Canonical.json, DeviceBindings.json, Icons/, Backups/, Cache/ and Appearance/.
+LocalLaunches.json stores local App and script shortcuts and proxy presets. AppData/ holds managed
+Chromium data directories. Website sync, export and restore operate on the website library.
 Appearance/language/global-hotkey preferences are stored locally in UserDefaults as applicable.
 
 Automatic full local snapshots run at most daily and retain the newest 20 automatic snapshots.

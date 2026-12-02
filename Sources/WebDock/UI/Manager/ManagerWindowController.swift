@@ -11,7 +11,7 @@ final class ManagerWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "WebDock"
+        window.title = "QuickDock"
         window.minSize = NSSize(width: 700, height: 460)
         window.center()
         window.setFrameAutosaveName("WebDockManagerWindow")

@@ -118,7 +118,7 @@ enum ShortcutLaunchError: LocalizedError, Equatable {
         case .invalidURL:
             L10n.tr("The shortcut does not contain a valid HTTP or HTTPS URL.")
         case .profileShortcutCreationFailed:
-            L10n.tr("WebDock could not prepare the browser profile route.")
+            L10n.tr("QuickDock could not prepare the browser profile route.")
         case .openFailed:
             L10n.tr("macOS could not open the shortcut.")
         }

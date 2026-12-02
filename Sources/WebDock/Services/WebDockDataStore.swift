@@ -268,9 +268,9 @@ enum WebDockDataStoreError: LocalizedError, Equatable {
         case .invalidSnapshot:
             L10n.tr("The library contains invalid or duplicate records.")
         case .shortcutNotFound:
-            L10n.tr("The shortcut could not be found in WebDock's local store.")
+            L10n.tr("The shortcut could not be found in QuickDock's local store.")
         case .unsupportedSchema(let version):
-            L10n.tr("This WebDock data file uses unsupported schema version %ld.", version)
+            L10n.tr("This QuickDock data file uses unsupported schema version %ld.", version)
         }
     }
 }
