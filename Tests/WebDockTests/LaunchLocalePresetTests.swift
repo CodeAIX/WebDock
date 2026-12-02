@@ -45,8 +45,10 @@ final class LaunchLocalePresetTests: XCTestCase {
         let usa = try XCTUnwrap(LaunchLocalePresetCatalog.continents.flatMap(\.territories).first { $0.code == "US" })
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-02T12:00:00Z"))
         let ordered = usa.citiesByLocalTime(at: date, locale: Locale(identifier: "en_US"), localizedTitle: \.title)
-        let sample = ordered.filter { ["Los Angeles", "San Jose", "Chicago", "New York"].contains($0.title) }
-        XCTAssertEqual(sample.map(\.title), ["Los Angeles", "San Jose", "Chicago", "New York"])
+        let expected = ["Los Angeles", "San Jose", "Birmingham, AL", "Chicago", "New York"]
+        let sample = ordered.filter { expected.contains($0.title) }
+        XCTAssertEqual(sample.map(\.title), expected)
+        XCTAssertEqual(sample.first { $0.title == "Birmingham, AL" }?.timeZone, "America/Chicago")
         let sanJose = try XCTUnwrap(sample.first { $0.title == "San Jose" })
         let losAngeles = try XCTUnwrap(sample.first { $0.title == "Los Angeles" })
         XCTAssertEqual(sanJose.timeZone, losAngeles.timeZone)

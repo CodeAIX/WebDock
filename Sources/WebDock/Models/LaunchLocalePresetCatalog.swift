@@ -127,6 +127,7 @@ enum LaunchLocalePresetCatalog {
                 .init(title: "San Francisco", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
                 .init(title: "San Jose", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
                 .init(title: "Seattle", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
+                .init(title: "Birmingham, AL", timeZone: "America/Chicago", language: "en-US", region: "en_US"),
                 .init(title: "Chicago", timeZone: "America/Chicago", language: "en-US", region: "en_US"),
                 .init(title: "Dallas", timeZone: "America/Chicago", language: "en-US", region: "en_US"),
                 .init(title: "Ashburn", timeZone: "America/New_York", language: "en-US", region: "en_US"),
