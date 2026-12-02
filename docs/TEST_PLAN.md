@@ -24,6 +24,8 @@
 - Late argument/environment text-field reads and writes after deleting a row, including the final row.
 - Launch preset localization, argument token boundaries, needed values, environment-key
   updates and exclusion of options already supplied by managed Chromium/proxy settings.
+- Language and time zone preset validation, target-specific values, preservation of existing
+  overrides and positional arguments, confirmed replacement and selective Follow System reset.
 - English/Chinese localization and placeholder integrity.
 
 ## Source and package contracts
@@ -47,6 +49,9 @@ Use a separate diagnostic library and public test websites. Keep normal user dat
 - In both editors, remove a row with an active text field, including the final row, and check
   remaining values. Insert a mix of environment presets with and without values and verify that names,
   values, warnings and remove buttons stay aligned. In Launcher, check same-name captions and icons at each density.
+- In each local editor, choose a city on Basic, inspect the preview, apply it and change a value on
+  Advanced. Reopen the saved shortcut and check its values. Check conflict opt-in, cancellation and
+  Follow System in a shortcut with custom values, then verify what a test app or script receives.
 - Unsaved draft preservation and repeated-command protection in Launcher, Library and Settings.
 - Settings sidebar icons are centered and labels start in the same column. Entire rows, including
   blank padding, respond to mouse clicks.

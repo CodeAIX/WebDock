@@ -58,6 +58,9 @@ struct LocalScriptShortcutSheet: View {
                 }
             }
             Section {
+                LaunchLocalePresetPicker(target: .script, arguments: $arguments, environment: $draft.environment)
+            }
+            Section {
                 LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
                 LaunchProxyPresetsButton { showProxies = true }
             }

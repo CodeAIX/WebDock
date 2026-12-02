@@ -43,7 +43,7 @@ These runtime files are never portable data.
 
 Use the + menu in Launcher or Library to select a local .app. A shortcut can pass individual
 arguments, environment variables or a reusable proxy preset using environment variables or
-Chromium arguments. Basic contains the application, name and proxy. Advanced contains launch
+Chromium arguments. Basic contains the application, name, language and time zone, and proxy. Advanced contains launch
 behavior, arguments and environment variables. The selected application must support the
 corresponding proxy mechanism.
 Proxy presets hold an endpoint and bypass hosts and are applied when a fresh process starts.
@@ -57,8 +57,8 @@ running process across WebDock restarts. Quitting the browser permits changed se
 ## Script shortcuts
 
 Use + → Script to select a local script. The default interpreter is /bin/zsh and the default working
-directory is the script’s folder. Basic contains the script, name, optional follow-up App and proxy
-preset. Advanced contains the interpreter, working directory, arguments and environment
+directory is the script’s folder. Basic contains the script, name, optional follow-up App, language
+and time zone, and proxy preset. Advanced contains the interpreter, working directory, arguments and environment
 variables. Script proxy presets are applied through environment variables.
 
 A script can run alone or open a saved application shortcut upon successful exit (code 0). The App
@@ -74,6 +74,14 @@ are conventions for that script to interpret. A preset inserts editable values a
 arguments or environment variables. Fill any requested value before saving. Choosing a concrete
 value for an existing environment variable updates that row. WebDock-generated Chromium data
 directory and proxy settings hide conflicting choices.
+
+## Language and time zone presets
+
+Choose a preset on the Basic tab of an application or script shortcut. City templates, UTC and
+custom values can populate the editable launch settings. Applications can use `TZ` and the macOS
+`-AppleLanguages` and `-AppleLocale` arguments. Scripts use `TZ` and the POSIX `LANG` variable.
+The preview preserves existing fields unless their replacement is selected. Follow System allows
+removing selected overrides. Applied values stay with the shortcut in the existing local store.
 
 ## Global Launcher shortcut
 

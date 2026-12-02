@@ -63,6 +63,9 @@ struct LocalAppShortcutSheet: View {
                 TextField(L10n.tr("Name"), text: $draft.name)
             }
             Section {
+                LaunchLocalePresetPicker(target: .application, arguments: $arguments, environment: $draft.environment)
+            }
+            Section {
                 LaunchProxyPresetPicker(selection: $draft.proxyPresetID, presets: store.proxies)
                 if draft.proxyPresetID != nil {
                     Picker(L10n.tr("Apply Proxy Using"), selection: $draft.proxyMethod) {
