@@ -4,7 +4,7 @@
 
 **一个 Dock 图标，集中启动网页、应用和脚本。**
 
-[English](README.en.md) · **简体中文**
+[English](README.en.md) · **简体中文** · [下载 QuickDock 1.1.0](https://github.com/CodeAIX/WebDock/releases/tag/quickdock-v1.1.0)
 
 QuickDock 是原生 macOS 启动器。可按名称搜索快捷方式，为网页指定浏览器和账号，为应用和脚本设置启动参数及环境变量。网页规则可在多台 Mac 间同步。
 
@@ -12,13 +12,13 @@ QuickDock 是原生 macOS 启动器。可按名称搜索快捷方式，为网页
 
 ## 下载与安装
 
-QuickDock 1.0.0 提供以下文件。
+[QuickDock 1.1.0 发布页](https://github.com/CodeAIX/WebDock/releases/tag/quickdock-v1.1.0)提供以下文件。
 
 | 文件 | 用途 |
 | --- | --- |
-| `QuickDock-1.0.0-macos-universal.dmg` | 打开后将 QuickDock 拖入 Applications |
-| `QuickDock-1.0.0-macos-universal.zip` | 解压后将 QuickDock.app 移入 Applications |
-| `QuickDock-1.0.0-source.zip` | 对应版本的源代码 |
+| `QuickDock-1.1.0-macos-universal.dmg` | 打开后将 QuickDock 拖入 Applications |
+| `QuickDock-1.1.0-macos-universal.zip` | 解压后将 QuickDock.app 移入 Applications |
+| `QuickDock-1.1.0-source.zip` | 对应版本的源代码 |
 | `QuickDock.icns` | 独立应用图标 |
 | `SHA256SUMS.txt` | 下载文件的 SHA-256 校验值 |
 
@@ -45,6 +45,7 @@ QuickDock 1.0.0 提供以下文件。
 
 - 应用可配置启动参数、环境变量和代理预设。需要把修改后的启动配置应用到已经运行的应用时，退出目标应用后再启动，也可以为支持多实例的应用启用独立实例。
 - 脚本可指定解释器、工作目录、参数和环境变量，并可在成功结束后打开指定的应用快捷方式。
+- 在「基本 → 语言与时区」中选择城市、UTC、跟随系统或自定义。40 个城市按大洲、国家或地区分组，同一国家内按当地时间排列。应用前可预览变更并选择要替换的字段。
 - 应用、脚本和代理预设保存在本机。
 
 ## 全局快捷键

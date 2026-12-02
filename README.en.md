@@ -4,7 +4,7 @@
 
 **One Dock icon for websites, apps, and scripts.**
 
-**English** · [简体中文](README.md)
+**English** · [简体中文](README.md) · [Download QuickDock 1.1.0](https://github.com/CodeAIX/WebDock/releases/tag/quickdock-v1.1.0)
 
 QuickDock is a native macOS launcher. Search shortcuts by name, pick a browser and account for each site, and set launch arguments and environment variables for apps and scripts. Website rules can sync between Macs.
 
@@ -12,13 +12,13 @@ Requires **macOS 13.0 or later**. The universal application supports **Intel and
 
 ## Download and install
 
-QuickDock 1.0.0 is available in the following formats.
+The [QuickDock 1.1.0 release](https://github.com/CodeAIX/WebDock/releases/tag/quickdock-v1.1.0) includes the following files.
 
 | File | Purpose |
 | --- | --- |
-| `QuickDock-1.0.0-macos-universal.dmg` | Open and drag QuickDock to Applications |
-| `QuickDock-1.0.0-macos-universal.zip` | Extract and move QuickDock.app to Applications |
-| `QuickDock-1.0.0-source.zip` | The corresponding source code |
+| `QuickDock-1.1.0-macos-universal.dmg` | Open and drag QuickDock to Applications |
+| `QuickDock-1.1.0-macos-universal.zip` | Extract and move QuickDock.app to Applications |
+| `QuickDock-1.1.0-source.zip` | The corresponding source code |
 | `QuickDock.icns` | Standalone application icon |
 | `SHA256SUMS.txt` | SHA-256 checksums for the downloads |
 
@@ -45,6 +45,7 @@ To upgrade from WebDock, quit it and move QuickDock to Applications. QuickDock u
 
 - Apps support launch arguments, environment variables, and proxy presets. If an app is already running, quit it before applying changed launch settings. Apps that support multiple instances can launch independently.
 - Scripts can specify an interpreter, working directory, arguments, and environment variables. They can open an app shortcut on success.
+- Under Basic → Language and Time Zone, choose a city, UTC, Follow System, or a custom setting. The 40 cities are grouped by continent and country or region and sorted by local time within each group. Preview changes and choose which existing fields to replace before applying a preset.
 - App and script shortcuts and proxy presets stay on this Mac.
 
 ## Global shortcut
