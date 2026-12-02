@@ -29,8 +29,17 @@ struct LaunchLocalePresetPicker: View {
 }
 
 private struct LaunchLocalePresetForm: View {
-    private enum Selection: Hashable {
-        case system, custom, preset(String)
+    private enum Selection: Equatable {
+        case system, utc, custom, city(LaunchLocalePreset)
+
+        var title: String {
+            switch self {
+            case .system: "Follow System"
+            case .utc: "UTC"
+            case .custom: "Custom"
+            case .city(let preset): preset.title
+            }
+        }
     }
 
     let target: LaunchLocaleTarget
@@ -41,8 +50,6 @@ private struct LaunchLocalePresetForm: View {
     @State private var selection = Selection.system
     @State private var values = LaunchLocaleValues()
     @State private var replacements: Set<LaunchLocaleField> = []
-
-    private var choices: [LaunchLocalePreset] { [.utc] + LaunchLocalePreset.cities }
 
     var body: some View {
         let changes = values.changes(for: target, removeOverrides: selection == .system,
@@ -58,14 +65,7 @@ private struct LaunchLocalePresetForm: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         fieldLabel("Preset")
-                        Picker(L10n.tr("Preset"), selection: Binding(get: { selection }, set: select)) {
-                            Text(L10n.tr("Follow System")).tag(Selection.system)
-                            ForEach(choices) { preset in
-                                Text(L10n.tr(preset.title)).tag(Selection.preset(preset.id))
-                            }
-                            Text(L10n.tr("Custom")).tag(Selection.custom)
-                        }
-                        .labelsHidden()
+                        presetMenu
                     }
                     if selection != .system {
                         input("Time Zone", example: "Asia/Tokyo", field: .timeZone, value: \.timeZone)
@@ -74,6 +74,11 @@ private struct LaunchLocalePresetForm: View {
                             input("Region Format", example: "ja_JP", field: .regionFormat, value: \.locale)
                         } else {
                             input("Script Locale", example: "ja_JP.UTF-8", field: .scriptLocale, value: \.locale)
+                            if case .city = selection, values.locale.isEmpty {
+                                Text(L10n.tr("This Mac has no matching script locale. The preset applies only the time zone."))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         if !isValid {
                             Text(L10n.tr("Check the time zone and locale codes."))
@@ -110,16 +115,54 @@ private struct LaunchLocalePresetForm: View {
         .frame(width: 485, height: 435)
     }
 
+    private var presetMenu: some View {
+        Menu {
+            presetButton(.system)
+            presetButton(.utc)
+            presetButton(.custom)
+            Divider()
+            ForEach(LaunchLocalePresetCatalog.continents) { continent in
+                Menu(L10n.tr(continent.title)) {
+                    ForEach(continent.territories.sorted {
+                        $0.title(in: L10n.locale).localizedStandardCompare($1.title(in: L10n.locale)) == .orderedAscending
+                    }) { territory in
+                        Menu(territory.title(in: L10n.locale)) {
+                            ForEach(territory.cities.sorted {
+                                L10n.tr($0.title).localizedStandardCompare(L10n.tr($1.title)) == .orderedAscending
+                            }) { preset in
+                                presetButton(.city(preset))
+                            }
+                        }
+                    }
+                }
+            }
+        } label: {
+            Text(L10n.tr(selection.title))
+        }
+        .accessibilityLabel(L10n.tr("Preset"))
+        .accessibilityValue(L10n.tr(selection.title))
+    }
+
+    private func presetButton(_ choice: Selection) -> some View {
+        Button {
+            select(choice)
+        } label: {
+            if choice == selection {
+                Label(L10n.tr(choice.title), systemImage: "checkmark")
+            } else {
+                Text(L10n.tr(choice.title))
+            }
+        }
+    }
+
     private func select(_ choice: Selection) {
         selection = choice
         replacements.removeAll()
         switch choice {
         case .system: values = LaunchLocaleValues()
+        case .utc: values = LaunchLocalePreset.utc.values(for: target)
         case .custom: break
-        case .preset(let id):
-            if let preset = choices.first(where: { $0.id == id }) {
-                values = preset.values(for: target)
-            }
+        case .city(let preset): values = preset.values(for: target)
         }
     }
 
@@ -133,7 +176,7 @@ private struct LaunchLocalePresetForm: View {
                 values[keyPath: value] = newValue
                 selection = .custom
                 replacements.remove(field)
-            }, prompt: Text(verbatim: example))
+            }, prompt: Text(verbatim: selection == .custom ? example : L10n.tr("No change")))
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .multilineTextAlignment(.leading)

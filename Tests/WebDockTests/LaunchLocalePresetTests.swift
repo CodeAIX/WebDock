@@ -2,15 +2,43 @@ import XCTest
 @testable import WebDock
 
 final class LaunchLocalePresetTests: XCTestCase {
+    private var cities: [LaunchLocalePreset] {
+        LaunchLocalePresetCatalog.continents.flatMap(\.territories).flatMap(\.cities)
+    }
+
     func testCitiesProduceValidValuesForBothLaunchTargets() {
-        for preset in [LaunchLocalePreset.utc] + LaunchLocalePreset.cities {
+        for preset in [LaunchLocalePreset.utc] + cities {
             for target in [LaunchLocaleTarget.application, .script] {
                 let values = preset.values(for: target)
                 XCTAssertTrue(values.isValid(for: target), preset.title)
                 let changes = values.changes(for: target, removeOverrides: false, arguments: [], environment: [])
-                XCTAssertEqual(changes.map(\.field), preset.timeZone == "UTC" ? [.timeZone] : target.fields)
+                let fields = preset.timeZone == "UTC" || (target == .script && values.locale.isEmpty)
+                    ? [.timeZone] : target.fields
+                XCTAssertEqual(changes.map(\.field), fields)
             }
         }
+    }
+
+    func testCatalogGroupsUniqueCitiesByLocalizedTerritory() {
+        let territories = LaunchLocalePresetCatalog.continents.flatMap(\.territories)
+        XCTAssertEqual(Set(cities.map(\.id)).count, cities.count)
+        XCTAssertEqual(Set(territories.map(\.code)).count, territories.count)
+        for territory in territories {
+            XCTAssertFalse(territory.cities.isEmpty)
+            XCTAssertNotEqual(territory.title(in: Locale(identifier: "en")), territory.code)
+            XCTAssertTrue(territory.cities.allSatisfy { $0.region.hasSuffix("_" + territory.code) })
+        }
+        let germany = territories.first { $0.code == "DE" }
+        XCTAssertEqual(germany?.title(in: Locale(identifier: "zh-Hans")), "德国")
+        XCTAssertEqual(germany?.cities.first { $0.title == "Frankfurt" }?.timeZone, "Europe/Berlin")
+    }
+
+    func testUnavailablePOSIXLocaleLeavesScriptLanguageUnspecified() {
+        let sample = LaunchLocalePreset(title: "Sample", timeZone: "Etc/UTC", language: "zz", region: "zz_ZZ")
+        XCTAssertEqual(sample.values(for: .application).locale, "zz_ZZ")
+        let values = sample.values(for: .script)
+        XCTAssertEqual(values.timeZone, "Etc/UTC")
+        XCTAssertEqual(values.locale, "")
     }
 
     func testPreviewPreservesManualValuesAndAddsOnlyMissingSettings() {
@@ -47,7 +75,7 @@ final class LaunchLocalePresetTests: XCTestCase {
     }
 
     func testScriptPresetAddsPOSIXValuesAndLeavesInterpreterArgumentsAlone() {
-        let tokyo = LaunchLocalePreset.cities.first { $0.timeZone == "Asia/Tokyo" }!
+        let tokyo = cities.first { $0.title == "Tokyo" }!
         var arguments = [LaunchArgumentDraft(value: "-AppleLocale"), LaunchArgumentDraft(value: "en_US")]
         var environment = [LaunchEnvironmentValue(name: "LC_TIME", value: "en_US.UTF-8")]
         for change in tokyo.values(for: .script).changes(for: .script, removeOverrides: false, arguments: arguments, environment: environment) {

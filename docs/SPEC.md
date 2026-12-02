@@ -77,9 +77,10 @@ directory and proxy settings hide conflicting choices.
 
 ## Language and time zone presets
 
-Choose a preset on the Basic tab of an application or script shortcut. City templates, UTC and
-custom values can populate the editable launch settings. Applications can use `TZ` and the macOS
-`-AppleLanguages` and `-AppleLocale` arguments. Scripts use `TZ` and the POSIX `LANG` variable.
+Choose a preset on the Basic tab of an application or script shortcut. The city menu groups
+templates by continent and country or region. UTC and custom values are also available.
+Applications can use `TZ` and the macOS `-AppleLanguages` and `-AppleLocale` arguments. Scripts
+use `TZ` and use `LANG` when the city’s POSIX locale is available on this Mac.
 The preview preserves existing fields unless their replacement is selected. Follow System allows
 removing selected overrides. Applied values stay with the shortcut in the existing local store.
 

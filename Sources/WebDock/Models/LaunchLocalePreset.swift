@@ -121,36 +121,3 @@ struct LaunchLocaleChange: Identifiable {
         }
     }
 }
-
-struct LaunchLocalePreset: Identifiable {
-    let title: String
-    let timeZone: String
-    let language: String
-    let region: String
-    var id: String { title }
-
-    func values(for target: LaunchLocaleTarget) -> LaunchLocaleValues {
-        let locale = target == .script && !region.isEmpty ? region + ".UTF-8" : region
-        return LaunchLocaleValues(timeZone: timeZone, language: language, locale: locale)
-    }
-
-    static let utc = Self(title: "UTC", timeZone: "UTC", language: "", region: "")
-
-    static let cities: [Self] = [
-        .init(title: "Shanghai", timeZone: "Asia/Shanghai", language: "zh-Hans", region: "zh_CN"),
-        .init(title: "Hong Kong", timeZone: "Asia/Hong_Kong", language: "zh-Hant", region: "zh_HK"),
-        .init(title: "Taipei", timeZone: "Asia/Taipei", language: "zh-Hant", region: "zh_TW"),
-        .init(title: "Tokyo", timeZone: "Asia/Tokyo", language: "ja", region: "ja_JP"),
-        .init(title: "Seoul", timeZone: "Asia/Seoul", language: "ko", region: "ko_KR"),
-        .init(title: "Singapore", timeZone: "Asia/Singapore", language: "en-SG", region: "en_SG"),
-        .init(title: "Sydney", timeZone: "Australia/Sydney", language: "en-AU", region: "en_AU"),
-        .init(title: "London", timeZone: "Europe/London", language: "en-GB", region: "en_GB"),
-        .init(title: "Paris", timeZone: "Europe/Paris", language: "fr", region: "fr_FR"),
-        .init(title: "Berlin", timeZone: "Europe/Berlin", language: "de", region: "de_DE"),
-        .init(title: "Madrid", timeZone: "Europe/Madrid", language: "es", region: "es_ES"),
-        .init(title: "Montréal", timeZone: "America/Toronto", language: "fr-CA", region: "fr_CA"),
-        .init(title: "New York", timeZone: "America/New_York", language: "en-US", region: "en_US"),
-        .init(title: "Los Angeles", timeZone: "America/Los_Angeles", language: "en-US", region: "en_US"),
-        .init(title: "São Paulo", timeZone: "America/Sao_Paulo", language: "pt-BR", region: "pt_BR")
-    ]
-}
