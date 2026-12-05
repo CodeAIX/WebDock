@@ -1,0 +1,32 @@
+name: Windows x64 CI
+
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test library and launch profiles
+        run: dotnet run --project windows/tests/QuickDock.Tests.csproj --configuration Release
+      - name: Publish Windows x64
+        run: dotnet publish windows/QuickDock/QuickDock.csproj -c Release -o windows/publish/app
+      - name: Verify argument and environment delivery to a real Windows process
+        run: |
+          dotnet publish windows/tests/WindowsSmoke/QuickDock.WindowsSmoke.csproj -c Release -o windows/publish/smoke
+          & windows/publish/smoke/QuickDock.WindowsSmoke.exe --headless
