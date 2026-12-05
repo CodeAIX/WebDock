@@ -51,7 +51,7 @@ internal sealed partial class Launcher
         snapshot = imported.Websites;
         local = imported.Launches;
         settings = library.ReadSettings();
-        rowIcons.Images.Clear();
+        ClearRowIcons();
         ReloadFilters();
         status.Text = Words.T("Local library and launch presets restored.", "已恢复本机资料库和启动预设。");
     }

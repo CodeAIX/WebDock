@@ -50,6 +50,8 @@ internal static class WindowsSmoke
             if (args.Contains("--headless"))
                 return;
 
+            VerifyLegacyWindow(root);
+
             string address = "https://example.test/" + Guid.NewGuid().ToString("N");
             WebCredential.Save(address, "test", "sample");
             try { Require(WebCredential.Read(address, "test") == "sample", "WebDAV credential round trip"); }
@@ -77,6 +79,30 @@ internal static class WindowsSmoke
             }
         }
         finally { Directory.Delete(root, recursive: true); }
+    }
+
+    private static void VerifyLegacyWindow(string root)
+    {
+        ApplicationConfiguration.Initialize();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        using var handleMonitor = new System.Windows.Forms.Timer { Interval = 50 };
+        var library = new Library(Path.Combine(root, "legacy"));
+        library.WriteLocal([new(Guid.NewGuid(), "Legacy explorer entry",
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+            null, null, [], new())]);
+        bool opened = false;
+        using var window = new Launcher(library);
+        handleMonitor.Tick += (_, _) =>
+        {
+            var list = window.Controls.OfType<ListView>().Single();
+            opened = window.Visible && list.Items.Count == 1 && list.Items[0].Text == "Legacy explorer entry"
+                && list.SmallImageList?.Handle != 0;
+            handleMonitor.Stop();
+            Application.ExitThread();
+        };
+        handleMonitor.Start();
+        Application.Run(window);
+        Require(opened, "open the launcher with a legacy shortcut and native icon");
     }
 
     private static bool CalculatorRunning()

@@ -26,11 +26,13 @@ internal sealed partial class Launcher : Form
     private readonly HashSet<Guid> runningScripts = [];
     private readonly Dictionary<Guid, string> launchWarnings = [];
     private readonly ImageList rowIcons = new() { ColorDepth = ColorDepth.Depth32Bit, ImageSize = new Size(20, 20) };
+    private readonly List<Bitmap> rowImageSources = [];
     private Icon? customIcon;
     private Snapshot snapshot;
     private DeviceSettings settings;
     private LocalLaunch[] local;
     private bool exiting;
+    private bool resourcesDisposed;
     private bool syncing;
     private bool registered;
 
@@ -264,11 +266,13 @@ internal sealed partial class Launcher : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && tray is not null)
+        if (disposing && tray is not null && !resourcesDisposed)
         {
+            resourcesDisposed = true;
             activityTimer.Dispose();
             automaticSync.Dispose();
             runtime.Dispose();
+            ClearRowIcons();
             rowIcons.Dispose();
             customIcon?.Dispose();
             tray.Visible = false;
@@ -500,7 +504,7 @@ internal sealed partial class Launcher : Form
     {
         library.Write(updated);
         snapshot = updated;
-        rowIcons.Images.Clear();
+        ClearRowIcons();
         ReloadFilters();
         TryAutomaticBackup();
     }

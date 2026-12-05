@@ -364,6 +364,28 @@ internal sealed partial class Launcher
             "QuickDock Windows 正式版 1\n\n浏览器匹配仅读取本机配置名称和邮箱。获取网站图标时不使用浏览器凭据。Windows 本机备份可能含启动路径和自定义环境变量。"),
         "QuickDock");
 
+    private void AddRowImage(string key, Bitmap image)
+    {
+        try
+        {
+            rowIcons.Images.Add(key, image);
+            rowImageSources.Add(image);
+        }
+        catch
+        {
+            image.Dispose();
+            throw;
+        }
+    }
+
+    private void ClearRowIcons()
+    {
+        rowIcons.Images.Clear();
+        foreach (var source in rowImageSources)
+            source.Dispose();
+        rowImageSources.Clear();
+    }
+
     private string DefaultRowIcon(string target)
     {
         string key = "type:" + target;
@@ -374,11 +396,11 @@ internal sealed partial class Launcher
             {
                 if (Path.IsPathFullyQualified(target) && File.Exists(target))
                     icon = Icon.ExtractAssociatedIcon(target);
-                rowIcons.Images.Add(key, icon ?? (target == "website" ? SystemIcons.Information : SystemIcons.Application));
+                AddRowImage(key, (icon ?? (target == "website" ? SystemIcons.Information : SystemIcons.Application)).ToBitmap());
             }
             catch (Exception error) when (Expected(error))
             {
-                rowIcons.Images.Add(key, SystemIcons.Application);
+                AddRowImage(key, SystemIcons.Application.ToBitmap());
             }
             finally { icon?.Dispose(); }
         }
@@ -393,8 +415,7 @@ internal sealed partial class Launcher
         {
             using var stream = new MemoryStream(bytes);
             using var image = Image.FromStream(stream);
-            var resized = new Bitmap(image, rowIcons.ImageSize);
-            rowIcons.Images.Add(id, resized);
+            AddRowImage(id, new Bitmap(image, rowIcons.ImageSize));
             return id;
         }
         catch (Exception error) when (error is ArgumentException or ExternalException)
